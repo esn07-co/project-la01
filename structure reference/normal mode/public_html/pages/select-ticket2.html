@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Select your Tambola ticket">
+    <title>Select Ticket 2.0 - Tambola</title>
+    <!-- Anti-Cache Meta Tags to force instant updates on Hostinger / Mobile Chrome -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo-icon.png">
+    <link rel="stylesheet" href="../styles/style.css">
+    <style>
+        /* Anti-Flicker: Start hidden and fade in after theme is applied */
+        body {
+            opacity: 0;
+            transition: opacity 0.3s ease-in;
+            background: #0b0206 radial-gradient(circle at 50% 12%, rgba(255, 90, 0, 0.25) 0%, rgba(12, 3, 7, 1) 75%) !important;
+            color: #ffffff;
+            font-family: var(--font-body);
+            min-height: 100vh;
+        }
+
+        body.theme-loaded {
+            opacity: 1;
+        }
+    </style>
+    <script>
+        // Remove old theme overrides to enforce Phoenix Theme
+        (function () {
+            try {
+                localStorage.removeItem('tambola_theme_colors_v2');
+                localStorage.removeItem('tambola_theme_file_v2');
+            } catch (e) { }
+            setTimeout(() => document.body.classList.add('theme-loaded'), 100);
+        })();
+    </script>
+    <style>
+        :root {
+            /* Phoenix Theme Palette (Fiery Gold & Flame Red) */
+            --glass-bg-premium: rgba(22, 6, 12, 0.85);
+            --glass-border-premium: 1px solid rgba(255, 120, 0, 0.3);
+            --glass-shadow-premium: 0 8px 32px 0 rgba(255, 60, 0, 0.25);
+            --neon-teal: #ff8800;
+            --neon-yellow: #ffcc00;
+            --neon-pink: #ff2a00;
+
+            /* Theme Variables */
+            --theme-accent: #ff8800;
+            --theme-accent-secondary: #ffcc00;
+            --theme-accent-glow: rgba(255, 120, 0, 0.45);
+            --theme-panel-bg: rgba(20, 5, 10, 0.82);
+            --theme-panel-border: rgba(255, 120, 0, 0.25);
+            --theme-panel-shadow: rgba(255, 60, 0, 0.3);
+            --theme-text-primary: #ffffff;
+            --theme-text-secondary: rgba(255, 225, 210, 0.8);
+            --theme-button-bg: linear-gradient(135deg, #ff9900 0%, #ff2a00 100%);
+            --theme-button-text: #ffffff;
+            --theme-marked-bg: #ffaa00;
+            --theme-marked-text: #000000;
+            --theme-center-number: #ff8800;
+            --theme-last-called: #ffaa00;
+            --theme-last-called-active: #ff2a00;
+        }
+
+        /* ========== SELECTION PANEL (EXPOSED UI) ========== */
+        .selection-panel {
+            background: linear-gradient(135deg, rgba(26, 0, 51, 0.85), rgba(10, 1, 24, 0.95));
+            border: 1px solid var(--theme-panel-border, rgba(255, 210, 28, 0.3));
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .selection-panel.is-empty .panel-body-layout,
+        .selection-panel.is-empty .carousel-nav {
+            display: none !important;
+        }
+
+        .selection-panel.is-empty .selection-header {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .selection-panel.is-empty .selection-header::after {
+            content: "👆 Tap tickets below";
+            color: var(--theme-text-secondary, #999);
+            font-size: 0.85rem;
+            margin-left: auto;
+        }
+
+        @media (max-width: 768px) {
+            .selection-panel.is-empty {
+                padding: 10px 12px;
+                margin-bottom: 5px;
+            }
+        }
+
+        .selection-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .selection-title {
+            font-family: var(--font-body);
+            font-size: var(--font-size-lg);
+            color: var(--theme-accent-secondary, #FFD21C);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .selection-count {
+            background: var(--theme-accent, #00FFC6);
+            color: var(--theme-panel-bg, #1a0033);
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: 700;
+        }
+
+        .empty-state-msg {
+            text-align: center;
+            padding: var(--spacing-xl) 0;
+            color: var(--theme-text-secondary, #999);
+            font-size: var(--font-size-lg);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* ========== CAROUSEL ========== */
+        .carousel-wrapper {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 0;
+            /* Strictly 0 gap for alignment */
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            width: 100%;
+            /* Strict width */
+            flex-shrink: 0;
+            padding: 0 4px;
+            /* Internal padding */
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .carousel-nav {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .carousel-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(0, 255, 198, 0.1);
+            border: 1px solid var(--theme-accent, #00FFC6);
+            color: var(--theme-accent, #00FFC6);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-btn:hover {
+            background: var(--theme-accent, #00FFC6);
+            color: var(--theme-panel-bg, #1a0033);
+            transform: scale(1.1);
+        }
+
+        .carousel-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: var(--spacing-md);
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .carousel-dot.active {
+            background: var(--theme-accent-secondary, #FFD21C);
+            transform: scale(1.3);
+        }
+
+        /* ========== TICKET PREVIEW CARD ========== */
+        .ticket-card {
+            position: relative;
+            background: rgba(26, 0, 51, 0.6);
+            border: 1px solid var(--theme-accent, #00FFC6);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            width: 100%;
+            max-width: 100%;
+            /* Strict constraint */
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .ticket-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+            padding-right: 4px;
+        }
+
+        .ticket-card-title {
+            font-weight: 700;
+            color: var(--theme-accent, #00FFC6);
+            font-size: var(--font-size-base);
+        }
+
+        .ticket-remove-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 76, 76, 0.2);
+            border: 1px solid #ff4c4c;
+            color: #ff4c4c;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ticket-remove-btn:hover {
+            background: #ff4c4c;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* ========== NEW COMPACT LAYOUT FOR PANEL ========== */
+        .panel-body-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .panel-row-top {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            min-height: 80px;
+            /* Base height to prevent bouncing */
+        }
+
+        .panel-col-carousel {
+            flex: 0 0 75%;
+            max-width: 75%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .panel-col-summary {
+            flex: 0 0 25%;
+            max-width: 25%;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            justify-content: center;
+            border-left: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-left: 8px;
+            font-size: 0.75rem;
+        }
+
+        /* Optimize ticket scaling in the side-by-side layout */
+        .panel-col-carousel .ticket-card {
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .panel-col-carousel .ticket-card-header {
+            margin-bottom: 4px;
+            padding-right: 0;
+        }
+
+        .panel-col-carousel .ticket-card-title {
+            font-size: 0.85rem;
+        }
+
+        .panel-col-carousel .ticket-table {
+            border-spacing: 1px;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .panel-col-carousel .ticket-table td {
+            aspect-ratio: auto;
+            /* Discard strict aspect ratio for fluid height */
+            height: clamp(18px, 4vw, 36px);
+            padding: 0;
+            border-radius: 4px;
+            font-size: clamp(9px, 2.8vw, 14px);
+        }
+
+        /* Compact elements for Right Column via JS injection styling */
+        .compact-summary-item {
+            margin-bottom: 4px;
+        }
+
+        .compact-summary-label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .compact-summary-value {
+            font-family: monospace;
+            display: block;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        .booking-form-compact {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .booking-form-compact .input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .booking-form-compact label {
+            color: var(--theme-text-secondary, #999);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .booking-form-compact input {
+            width: 100%;
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 210, 28, 0.3);
+            border-radius: var(--radius-md);
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .booking-form-compact input:focus {
+            border-color: var(--theme-accent, #00FFC6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .confirm-btn-compact {
+            flex: 0 0 auto;
+            padding: 8px 14px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--theme-accent, #00FFC6), #00b894);
+            border: none;
+            border-radius: var(--radius-md);
+            color: #1a0033;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 255, 198, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .confirm-btn-compact:active {
+            transform: scale(0.95);
+        }
+
+        /* Obsolete Booking form styles can remain just in case, but overridden mostly by compact classes */
+
+        .booking-form label {
+            color: var(--theme-text-secondary, #999);
+            font-size: var(--font-size-sm);
+        }
+
+        .booking-form input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--theme-panel-border, rgba(255, 210, 28, 0.3));
+            border-radius: var(--radius-md);
+            color: var(--theme-text-primary, #fff);
+            font-family: var(--font-body);
+            font-size: var(--font-size-base);
+            transition: border-color 0.2s ease;
+        }
+
+        .booking-form input:focus {
+            outline: none;
+            border-color: var(--theme-accent, #00FFC6);
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: var(--spacing-md);
+            background: linear-gradient(135deg, var(--theme-accent, #00FFC6), #00b894);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--theme-panel-bg, #1a0033);
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: var(--font-size-base);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 198, 0.3);
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 198, 0.4);
+        }
+
+        .confirm-btn:active {
+            transform: translateY(0);
+        }
+
+        .ticket-table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            border-collapse: separate;
+            border-spacing: 2px;
+            background: linear-gradient(135deg, rgba(26, 0, 51, 0.6), rgba(0, 0, 0, 0.4));
+            padding: 6px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .ticket-table td {
+            width: 11.11%;
+            height: auto;
+            aspect-ratio: 1 / 0.4;
+            padding: 2px;
+            text-align: center;
+            border-radius: 6px;
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .ticket-table td.number {
+            background: linear-gradient(145deg, rgba(0, 255, 198, 0.15), rgba(0, 255, 198, 0.05));
+            color: var(--theme-text-primary, #fff);
+            border: 1px solid rgba(0, 255, 198, 0.3);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .ticket-table td.empty {
+            background: rgba(26, 0, 51, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ========== SEARCH BAR - PREMIUM GLASS ========== */
+        .search-bar {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            display: block;
+            padding: 12px 24px;
+            background: rgba(26, 0, 51, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 255, 198, 0.3);
+            border-radius: var(--radius-full);
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            margin-bottom: var(--spacing-xl);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--theme-accent, #00FFC6);
+            box-shadow: 0 0 20px rgba(0, 255, 198, 0.4);
+            transform: scale(1.02);
+        }
+
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ========== TICKET GRID (SOLID PREMIUM DESIGN) ========== */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            margin-top: 0;
+            padding: 2px;
+        }
+
+        .ticket-btn {
+            background: #ffffff;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 4px;
+            color: #000000;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 0.9rem;
+            height: 36px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ticket-btn:hover:not(.booked) {
+            background: rgba(0, 255, 198, 0.2);
+            color: var(--theme-accent, #00FFC6);
+            z-index: 1;
+        }
+
+        .ticket-btn.booked {
+            background: var(--theme-accent-secondary, #FFD21C);
+            color: #000000;
+            cursor: not-allowed;
+            font-weight: 700;
+        }
+
+        .ticket-btn.selected {
+            background: var(--theme-accent, #00FFC6);
+            color: #0a0118;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2), 0 0 20px rgba(0, 255, 198, 0.4);
+            border: 2px solid var(--theme-accent, #00FFC6);
+            transform: scale(1.05);
+            z-index: 2;
+            border-radius: 4px;
+        }
+        
+        /* New Minimalist Layout */
+        .booking-dashboard-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 120px);
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .input-group-modern {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            font-size: 1.2rem;
+            pointer-events: none;
+            opacity: 0.8;
+            z-index: 2;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(90deg, rgba(10, 1, 24, 0.8), rgba(26, 0, 51, 0.6));
+            border: 1px solid rgba(0, 255, 198, 0.3);
+            border-left: 4px solid var(--theme-accent, #00FFC6);
+            color: white;
+            font-size: 1.05rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--theme-accent, #00FFC6);
+            box-shadow: 0 0 15px rgba(0, 255, 198, 0.3);
+            background: rgba(10, 1, 24, 0.9);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border-radius: var(--radius-full);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-style: solid;
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .scrollable-ticket-panel {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(26, 0, 51, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-sm);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            scrollbar-width: thin;
+            scrollbar-color: var(--theme-accent, #00FFC6) transparent;
+        }
+
+        .scrollable-ticket-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollable-ticket-panel::-webkit-scrollbar-thumb {
+            background-color: var(--theme-accent, #00FFC6);
+            border-radius: 10px;
+        }
+
+        .sticky-checkout-bar {
+            background: rgba(10, 1, 24, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--theme-accent, #00FFC6);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 -4px 30px rgba(0,255,198,0.2);
+            position: sticky;
+            bottom: var(--spacing-md);
+            z-index: 100;
+        }
+
+        .btn-book-now {
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--theme-accent, #00FFC6), #00b894);
+            color: #0a0118;
+            font-weight: 800;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 255, 198, 0.3);
+        }
+
+        .btn-book-now:active {
+            transform: scale(0.98);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .page-section {
+                padding-top: 60px !important;
+            }
+
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem !important;
+                margin-bottom: 5px;
+            }
+
+            .dashboard-header {
+                display: flex;
+                gap: 5px;
+                margin-bottom: 5px;
+            }
+
+            .input-group-modern {
+                margin-bottom: 0;
+                flex: 1;
+            }
+
+            .name-input, .search-input {
+                padding: 8px 10px 8px 30px;
+                font-size: 0.85rem;
+            }
+
+            .input-icon {
+                left: 10px;
+                font-size: 1rem;
+            }
+
+            .booking-dashboard-container {
+                gap: 8px;
+                height: calc(100vh - 90px);
+            }
+
+            .scrollable-ticket-panel {
+                padding: 4px;
+            }
+
+            .ticket-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 2px;
+                margin-top: 2px;
+            }
+
+            .ticket-btn {
+                font-size: 0.75rem;
+                height: 26px;
+                border-radius: 2px;
+            }
+
+            .search-bar {
+                max-width: 100%;
+                font-size: 0.9rem;
+            }
+
+            .selection-panel {
+                position: sticky;
+                top: 10px;
+                z-index: 100;
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+
+            .selection-header {
+                flex-wrap: wrap;
+                gap: var(--spacing-sm);
+            }
+
+            .selection-title {
+                font-size: var(--font-size-base);
+            }
+        }
+
+        /* Status Messages */
+        .status-msg {
+            padding: 8px;
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        .status-msg.closed {
+            background: rgba(255, 76, 76, 0.2);
+            border: 1px solid #ff4c4c;
+            color: #ff4c4c;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 76, 76, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 76, 76, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 76, 76, 0);
+            }
+        }
+
+        /* ========== TICKET SUMMARY = COMPACT PILLS ========== */
+        .ticket-summary {
+            margin: var(--spacing-sm) 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .summary-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            background: rgba(26, 0, 51, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+        }
+
+        .summary-label {
+            font-weight: 700;
+        }
+
+        .summary-label.full-sheet {
+            color: var(--theme-accent, #00FFC6);
+        }
+
+        .summary-label.half-sheet {
+            color: var(--theme-accent-secondary, #FFD21C);
+        }
+
+        .summary-label.random {
+            color: var(--theme-text-secondary, #999);
+        }
+
+        .summary-values {
+            color: var(--theme-text-primary, #fff);
+            font-family: monospace;
+            word-break: break-all;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Removed -->
+
+    <!-- Top Header with Logo -->
+    <!-- Header Removed -->
+
+    <!-- Main Content -->
+    <main class="page-section" style="min-height: 100vh; padding-top: 60px;">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: var(--spacing-lg);">
+                <h1 style="font-family: var(--font-body); margin-bottom: 5px; color: #fff; text-shadow: 0 0 10px rgba(0,255,198,0.3);">Booking Dashboard</h1>
+            </div>
+
+            <!-- Booking Status Message -->
+            <div id="bookingStatusMsg" class="status-msg"></div>
+
+            <div class="booking-dashboard-container">
+                <!-- Title & Input Area -->
+                <div class="dashboard-header">
+                    <div class="input-group-modern">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="playerName" class="name-input" placeholder="Enter Name">
+                    </div>
+                    <div class="input-group-modern" style="margin-bottom: 0;">
+                        <span class="input-icon" style="font-size: 1rem;">🔍</span>
+                        <input type="text" class="search-input search-bar" placeholder="Search..." style="margin: 0; max-width: none; padding-top:8px; padding-bottom:8px; margin-bottom:0;" onkeyup="filterTickets(this.value)">
+                    </div>
+                </div>
+
+                <!-- Scrollable Grid Panel -->
+                <div class="scrollable-ticket-panel">
+                    <div class="ticket-grid" id="ticketGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Sticky Checkout Bar -->
+                <div class="sticky-checkout-bar" style="padding: 8px; gap: 6px;">
+                    <div class="checkout-summary" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-weight: bold; font-size: 0.85rem;">🎫 Selected <span class="selection-count" id="selectionCount" style="margin-left:5px; background:var(--theme-accent, #00FFC6); color:#000; padding:2px 8px; border-radius:10px;">0</span></div>
+                        <div id="ticket-summary" style="display: flex; gap: 4px; font-size: 0.75rem; justify-content: flex-end; align-items: center; max-width: 60%;">
+                            <!-- JS injects summary here -->
+                        </div>
+                    </div>
+                    
+                    <button class="btn-book-now" onclick="confirmBooking()" style="padding: 10px; font-size: 1rem;">✓ BOOK NOW</button>
+                    
+                    <!-- Hidden JS dependencies -->
+                    <div id="selectionPanel" style="display:none;">
+                        <div id="carouselTrack"></div>
+                        <button id="carouselPrev"></button>
+                        <button id="carouselNext"></button>
+                        <div id="carouselDots"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal removed as it is now inline -->
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Laponlo. All rights reserved.</p>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script src="../scripts/firebase-config.js"></script>
+    <script src="../scripts/main.js"></script>
+    <script src="../scripts/game-data2.js"></script>
+    <script src="../scripts/ticket-controller2.js?v=2.2-fluid"></script>
+    <script>
+        // Initialize ticket selection page
+        TicketController2.initTicketPage();
+
+        // Global wrapper functions for onclick attributes
+        function filterTickets(query) {
+            TicketController2.filterTickets(query);
+        }
+
+        function confirmBooking() {
+            TicketController2.confirmBooking();
+        }
+    </script>
+
+</body>
+
+</html>

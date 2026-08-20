@@ -1,0 +1,3883 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Play Tambola - User Page">
+    <title>Tambola Game - Laponlo</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo-icon.png">
+    <link rel="stylesheet" href="styles/style.css">
+    <!-- Font Optimization: Load fonts without blocking render -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Anti-Flicker & Phoenix Theme Foundation */
+        body {
+            opacity: 0;
+            transition: opacity 0.3s ease-in;
+            background-color: #0b0206;
+        }
+
+        body.theme-loaded {
+            opacity: 1;
+        }
+    </style>
+    <script>
+        // Remove old theme overrides to enforce Phoenix Theme
+        (function () {
+            try {
+                localStorage.removeItem('tambola_theme_colors_v1');
+                localStorage.removeItem('tambola_theme_file_v1');
+                localStorage.removeItem('tambola_theme_v1');
+            } catch (e) { }
+            setTimeout(() => document.body.classList.add('theme-loaded'), 100);
+        })();
+    </script>
+    <style>
+        :root {
+            /* Jackpot Tambola Fluid Magenta/Blue Theme Palette (Exact Match) */
+            --glass-bg-premium: rgba(45, 10, 65, 0.85);
+            --glass-border-premium: 1px solid rgba(0, 210, 255, 0.4);
+            --glass-shadow-premium: 0 8px 32px 0 rgba(200, 0, 150, 0.35);
+            --neon-teal: #00d2ff;
+            --neon-yellow: #ffd600;
+            --neon-pink: #d8008c;
+
+            /* Theme Variables */
+            --theme-accent: #00d2ff;
+            --theme-accent-secondary: #ffd600;
+            --theme-accent-glow: rgba(0, 210, 255, 0.45);
+            --theme-panel-bg: rgba(45, 10, 65, 0.85);
+            --theme-panel-border: rgba(0, 210, 255, 0.35);
+            --theme-panel-shadow: rgba(180, 0, 140, 0.4);
+            --theme-text-primary: #ffffff;
+            --theme-text-secondary: rgba(255, 230, 255, 0.9);
+            --theme-button-bg: linear-gradient(135deg, #7b006b 0%, #4a0045 100%);
+            --theme-button-text: #ffffff;
+            --theme-marked-bg: #ffd600;
+            --theme-marked-text: #000000;
+            --theme-center-number: #00d2ff;
+            --theme-last-called: #ffd600;
+            --theme-last-called-active: #d8008c;
+        }
+
+        body {
+            background: url('assets/fluid-bg.png') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        /* ===== DIRECT HERO BANNER ===== */
+        .phoenix-hero-container {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            z-index: 2;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .phoenix-hero-banner-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(216, 0, 140, 0.35);
+            border: 2px solid rgba(0, 210, 255, 0.4);
+        }
+
+        .phoenix-hero-banner-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        /* ===== ACTION CARDS ===== */
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 25px;
+            padding: 0 10px;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-action-card {
+            flex: 1;
+            max-width: 160px;
+            background: linear-gradient(135deg, #7b006b 0%, #4a0045 100%);
+            border-radius: 18px;
+            padding: 16px 10px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 22px rgba(123, 0, 107, 0.4), 0 0 10px rgba(216, 0, 140, 0.25);
+            border: 1.5px solid #e040fb;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hero-action-card:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 10px 30px rgba(224, 64, 251, 0.65), 0 0 18px rgba(0, 210, 255, 0.4);
+            border-color: #00d2ff;
+        }
+
+        .hero-action-card:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .hero-action-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-action-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #7b006b;
+        }
+
+        .hero-action-label {
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            line-height: 1.2;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== GAME SCHEDULE BAR (NAVY + CYAN BORDER) ===== */
+        .game-schedule-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 15px auto 25px auto;
+            max-width: 950px;
+            padding: 12px 14px;
+            background: rgba(7, 17, 38, 0.92);
+            border: 2px solid #00d2ff;
+            border-radius: 12px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .schedule-card {
+            flex: 1;
+            background: #071126;
+            border-radius: 8px;
+            padding: 12px 10px;
+            text-align: center;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 4px 14px rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d2ff;
+            transition: transform 0.3s ease;
+        }
+
+        .schedule-card:hover {
+            transform: translateY(-2px);
+            border-color: #ffd600;
+        }
+
+        .schedule-card-header {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+            text-transform: capitalize;
+            letter-spacing: 0.5px;
+        }
+
+        .schedule-card-value {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 600px) {
+            .game-schedule-bar {
+                gap: 8px;
+                padding: 8px;
+            }
+
+            .schedule-card {
+                padding: 10px 6px;
+            }
+
+            .schedule-card-header {
+                font-size: 0.95rem;
+                margin-bottom: 4px;
+            }
+
+            .schedule-card-value {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Agent List Modal */
+        .agent-list-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .agent-list-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .agent-list-card {
+            background: rgba(20, 5, 10, 0.95);
+            border: 2px solid #ffaa00;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(255, 100, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .agent-list-overlay.active .agent-list-card {
+            transform: scale(1);
+        }
+
+        .agent-list-close {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .agent-list-title {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #ffaa00;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .agent-list-items {
+            list-style: none;
+            padding: 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .agent-list-items li {
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 170, 0, 0.2);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .agent-list-empty {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* ===== BOOKING DASHBOARD MODAL STYLING (MATCH REFERENCE IMAGE 100%) ===== */
+        .booking-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            z-index: 10005;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease;
+        }
+
+        .booking-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .booking-modal-card {
+            background: #ff8800;
+            border: 3px solid #ff4400;
+            border-radius: 12px;
+            width: 94%;
+            max-width: 440px;
+            max-height: 94vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .booking-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #000000;
+            border-bottom: 2px solid #ff4400;
+        }
+
+        .booking-modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #ff0000;
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin: 0;
+            text-align: center;
+            flex: 1;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.9), 0 0 20px rgba(255, 0, 0, 0.5);
+            letter-spacing: 0.5px;
+        }
+
+        .booking-modal-close {
+            background: transparent;
+            border: none;
+            color: #ff0000;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+            font-weight: 900;
+            transition: transform 0.2s ease;
+        }
+
+        .booking-modal-close:hover {
+            color: #ff3333;
+            transform: scale(1.1);
+        }
+
+        .booking-modal-body {
+            padding: 12px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .booking-name-input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 2px;
+            border: 1px solid #cccccc;
+            background: #ffffff;
+            color: #000000;
+            font-size: 0.95rem;
+            font-family: 'Space Grotesk', sans-serif;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .booking-name-input::placeholder {
+            color: #888888;
+        }
+
+        .booking-name-input:focus {
+            border-color: #ff0000;
+            box-shadow: 0 0 6px rgba(255, 0, 0, 0.4);
+        }
+
+        .booking-grid-wrapper {
+            background: #b80099;
+            border: 2px solid #ffffff;
+            border-radius: 4px;
+            padding: 6px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .booking-tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+        }
+
+        .booking-ticket-pill {
+            background: #ffffff;
+            color: #000000;
+            font-weight: 900;
+            font-size: 0.95rem;
+            font-family: 'Space Grotesk', sans-serif;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+            border: 1px solid #000000;
+        }
+
+        .booking-ticket-pill:hover:not(.booked) {
+            transform: scale(1.05);
+            border-color: #ff0000;
+        }
+
+        .booking-ticket-pill.selected {
+            border: 2px solid #ff0000 !important;
+            background: #00d2ff !important;
+            color: #000000 !important;
+            transform: scale(1.04);
+            box-shadow: 0 0 8px rgba(0, 210, 255, 0.8);
+        }
+
+        .booking-ticket-pill.booked {
+            background: #ffff00 !important;
+            color: #000000 !important;
+            cursor: not-allowed;
+            border: 1px solid #000000 !important;
+            opacity: 0.95;
+        }
+
+        .booking-type-section {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        .booking-type-label {
+            color: #000000;
+            font-weight: 800;
+            font-size: 0.85rem;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .booking-type-options {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .booking-type-btn {
+            flex: 1;
+            padding: 7px 8px;
+            background: #ffffff;
+            color: #000000;
+            border: 1.5px solid #cc0000;
+            border-radius: 18px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .booking-type-btn:hover {
+            background: #ff0000;
+            color: #ffffff;
+            border-color: #cc0000;
+        }
+
+        .booking-type-btn.clear {
+            background: #ffffff;
+            color: #cc0000;
+            border-color: #cc0000;
+            flex: 0 0 auto;
+        }
+
+        .booking-type-btn.clear:hover {
+            background: #cc0000;
+            color: #ffffff;
+        }
+
+        .booking-submit-btn {
+            background: #ff0000;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.1rem;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            padding: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 0, 0, 0.4);
+            transition: transform 0.2s ease;
+            letter-spacing: 1px;
+            width: 100%;
+        }
+
+        .booking-submit-btn:hover {
+            transform: scale(1.01);
+            background: #e50000;
+        }
+
+        /* Summary Stats Cards (Ticket Booked, Haftsheet Booked, Fullsheet Booked) */
+        .booking-stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .booking-stat-card {
+            background: #ff8800;
+            border: 2px solid #ff0000;
+            border-radius: 8px;
+            padding: 8px 12px;
+            text-align: center;
+        }
+
+        .booking-stat-label {
+            color: #000000;
+            font-weight: 900;
+            font-size: 1.15rem;
+            font-family: 'Space Grotesk', sans-serif;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        .booking-stat-value {
+            color: #000000;
+            font-weight: 900;
+            font-size: 1.4rem;
+            font-family: 'Space Grotesk', monospace;
+            margin-top: 2px;
+        }
+
+        /* Booking Stats Section (Stacked Orange Cards) */
+        .booking-stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .booking-stat-card {
+            background: #ff8800;
+            border: 1.5px solid #cc0000;
+            border-radius: 12px;
+            padding: 10px 14px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .booking-stat-label {
+            color: #000000;
+            font-size: 1.25rem;
+            font-weight: 900;
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 2px;
+        }
+
+        .booking-stat-value {
+            color: #000000;
+            font-size: 1.45rem;
+            font-weight: 900;
+            font-family: 'Space Grotesk', monospace;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-status {
+            display: none !important;
+            padding: var(--spacing-sm) var(--spacing-2xl);
+            background: var(--theme-panel-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--theme-panel-border);
+            border-radius: var(--radius-full);
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: var(--font-size-md);
+            letter-spacing: 1px;
+            margin-top: var(--spacing-md);
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px var(--theme-panel-shadow);
+            transition: all 0.3s ease;
+            color: var(--theme-text-primary);
+        }
+
+        /* Countdown Panel */
+        .countdown-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--theme-accent);
+            border-radius: 12px;
+            display: inline-block;
+            min-width: 280px;
+            backdrop-filter: blur(10px);
+        }
+
+        .countdown-timer {
+            font-size: 32px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', monospace;
+            color: var(--theme-accent);
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--theme-accent-glow);
+        }
+
+        .countdown-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--theme-text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .game-status.active {
+            border-color: var(--theme-accent);
+            color: var(--theme-accent);
+            box-shadow: 0 0 25px var(--theme-accent-glow);
+            animation: pulse-border 2s infinite;
+        }
+
+        .game-status.inactive {
+            border-color: var(--theme-text-secondary);
+            color: var(--theme-text-secondary);
+        }
+
+        .audio-control-btn {
+            background: var(--theme-accent);
+            border: 2px solid var(--theme-accent-secondary);
+            color: var(--theme-button-text);
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            margin: 0 auto;
+            gap: 5px;
+            transition: all 0.3s ease;
+            font-family: var(--font-body);
+            font-weight: 600;
+            box-shadow: 0 0 15px var(--theme-accent-glow);
+        }
+
+        .audio-control-btn:hover {
+            background: var(--theme-accent-secondary);
+            color: var(--theme-text-primary);
+            /* Contrast text on hover */
+            box-shadow: 0 0 15px var(--theme-accent-glow);
+        }
+
+        .game-grid {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-xl);
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Improved Glass Panels */
+        .number-panel,
+        .winner-section {
+            background: var(--theme-panel-bg);
+            /* Performance: Reduce blur on mobile */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid var(--theme-panel-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            color: var(--theme-text-primary);
+            box-shadow: 0 8px 32px var(--theme-panel-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            /* Performance Hint */
+            will-change: transform, opacity;
+        }
+
+        /* Transparent Floating Ticket Section */
+        .ticket-section {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+
+            .number-panel,
+            .winner-section {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+        }
+
+        .number-panel:hover {
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Collapsible Number Panel Styles */
+        .number-panel-toggle {
+            cursor: pointer;
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--theme-accent);
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-body);
+        }
+
+        .number-panel-toggle:hover {
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 10px var(--theme-accent-glow);
+        }
+
+        .number-panel-toggle.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .number-panel-body {
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 1;
+        }
+
+        .number-panel-body.collapsed {
+            max-height: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ===== NUMBER GRID PANEL (Alternative to Wheel) ===== */
+        .number-grid-panel {
+            display: none;
+            /* Hidden by default, shown via JS */
+        }
+
+        .number-grid-panel.active {
+            display: block;
+        }
+
+        .number-grid-wrapper {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            max-width: 600px;
+            margin: var(--spacing-lg) auto;
+        }
+
+        .number-grid-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: clamp(14px, 2.5vw, 20px);
+            color: #ffffff;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .number-grid-cell.called {
+            background: var(--theme-accent);
+            border-color: var(--theme-accent);
+            color: #000;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--theme-accent-glow);
+        }
+
+        .number-grid-cell.just-called {
+            animation: gridCellPop 0.8s ease-out;
+            background: var(--theme-accent-secondary);
+            border-color: var(--theme-accent-secondary);
+            color: #000;
+            box-shadow: 0 0 30px rgba(255, 210, 28, 0.8);
+        }
+
+        @keyframes gridCellPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes gridCellPop {
+            0% {
+                transform: scale(1);
+            }
+
+            30% {
+                transform: scale(1.3);
+            }
+
+            60% {
+                transform: scale(0.95);
+            }
+
+            100% {
+                transform: scale(1.05);
+            }
+        }
+
+        .number-grid-current {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .number-grid-current-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .number-grid-current-number {
+            font-size: clamp(48px, 12vw, 72px);
+            font-weight: 900;
+            color: var(--theme-accent);
+            font-family: var(--font-heading);
+            text-shadow: 0 0 20px var(--theme-accent-glow);
+        }
+
+        /* Wheel mode wrapper */
+        .wheel-mode-wrapper {
+            display: block;
+            /* Shown by default */
+        }
+
+        .wheel-mode-wrapper.hidden {
+            display: none;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: var(--spacing-lg) auto;
+            aspect-ratio: 1;
+        }
+
+        .wheel-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            transition: transform 2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            filter: drop-shadow(0 0 15px rgba(0, 0, 0, 0.5));
+            /* Performance Hint */
+            will-change: transform;
+        }
+
+        .wheel-svg.spinning {
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        .wheel-slice {
+            transition: all 0.8s ease-out;
+            cursor: default;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 1;
+        }
+
+        .wheel-slice.removing {
+            opacity: 0;
+            transform-origin: center;
+        }
+
+        .wheel-text {
+            fill: #fff;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 11px;
+            text-anchor: middle;
+            pointer-events: none;
+            transition: all 0.8s ease-out;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        .wheel-text.large {
+            font-size: 16px;
+        }
+
+        .wheel-text.xlarge {
+            font-size: 22px;
+        }
+
+        .wheel-text.xxlarge {
+            font-size: 32px;
+        }
+
+        .wheel-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 198, 0.6) 0%, rgba(255, 210, 28, 0.4) 40%, transparent 70%);
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            mix-blend-mode: screen;
+        }
+
+        .wheel-glow.active {
+            opacity: 1;
+            animation: pulse-glow 1s ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(0.85);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.15);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 15px rgba(0, 255, 198, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(0, 255, 198, 0.6);
+            }
+
+            100% {
+                box-shadow: 0 0 15px rgba(0, 255, 198, 0.2);
+            }
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 28%;
+            height: 28%;
+            min-width: 100px;
+            min-height: 100px;
+            background: rgba(10, 5, 20, 0.8);
+            /* Performance: Reduce blur on mobile */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 4px solid var(--neon-yellow);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 0 40px rgba(255, 210, 28, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.8);
+            will-change: transform;
+        }
+
+        @media (max-width: 768px) {
+            .wheel-center {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+        }
+
+        .wheel-center-label {
+            font-size: clamp(8px, 2.5vw, 12px);
+            color: var(--theme-accent-secondary);
+            font-family: var(--font-body);
+            font-weight: 700;
+            margin-bottom: clamp(2px, 1vw, 5px);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .wheel-center-number {
+            font-size: clamp(36px, 12vw, 56px);
+            font-weight: 900;
+            color: var(--theme-center-number);
+            font-family: var(--font-heading);
+            text-shadow: 0 0 20px var(--theme-accent-glow);
+            line-height: 1;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 35px solid var(--theme-accent-secondary);
+            z-index: 11;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .my-ticket {
+            margin-top: var(--spacing-md);
+        }
+
+        .ticket-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 2px;
+            margin-top: var(--spacing-sm);
+        }
+
+        .ticket-table td {
+            width: 11.11%;
+            height: 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: var(--font-size-base);
+            transition: all 0.3s ease;
+        }
+
+        .ticket-table td.empty {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: transparent;
+        }
+
+        .ticket-table td.number {
+            background: var(--theme-panel-bg);
+            color: var(--theme-text-primary);
+            border: 1px solid var(--theme-panel-border);
+            font-family: var(--font-heading);
+            font-size: 1.1em;
+        }
+
+        .ticket-table td.marked {
+            background: var(--theme-marked-bg);
+            color: var(--theme-marked-text);
+            font-weight: 900;
+            border: 2px solid var(--theme-accent);
+            z-index: 2;
+        }
+
+        .booked-tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        /* ===== REDESIGNED TICKET FORMAT (GREEN HEADER & WHITE MATRIX) ===== */
+        .booked-ticket-card {
+            background: transparent;
+            border: none;
+            padding: 8px 0;
+            margin-bottom: 24px;
+            position: relative;
+            content-visibility: auto;
+            contain-intrinsic-size: 0 160px;
+        }
+
+        .ticket-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(90deg, #3d6ee8 0%, #2962ff 100%);
+            border-radius: 8px 8px 0 0;
+            padding: 8px 14px;
+            margin-bottom: 0;
+            box-shadow: 0 4px 12px rgba(41, 98, 255, 0.4);
+        }
+
+        .ticket-header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .ticket-num-badge {
+            display: inline;
+            background: transparent;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.05rem;
+            box-shadow: none;
+            width: auto;
+            height: auto;
+            border-radius: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .ticket-user-pill {
+            display: none;
+        }
+
+        .ticket-status-pill {
+            background: transparent;
+            box-shadow: none;
+            padding: 0;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .ticket-status-pill.available {
+            background: transparent;
+            color: #ffd600;
+            box-shadow: none;
+        }
+
+        .btn-book-now-ticket {
+            background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
+            color: #04200e;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 230, 118, 0.45);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            user-select: none;
+            text-decoration: none;
+        }
+
+        .btn-book-now-ticket:hover {
+            background: linear-gradient(135deg, #00ff88 0%, #00e676 100%);
+            transform: translateY(-1px) scale(1.04);
+            box-shadow: 0 4px 14px rgba(0, 230, 118, 0.65);
+            color: #000000;
+        }
+
+        .btn-book-now-ticket:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 2px 6px rgba(0, 230, 118, 0.4);
+        }
+
+        .ticket-grid-frame {
+            border: 4px solid #ffd600;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 6px 22px rgba(255, 214, 0, 0.4);
+            margin-top: 0;
+        }
+
+        .ticket-table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            border-collapse: collapse !important;
+            border-spacing: 0 !important;
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .ticket-table td {
+            width: 11.11% !important;
+            height: 48px !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            border: 1px solid #d0d0d0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .ticket-table td.number {
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-family: 'Times New Roman', Georgia, serif !important;
+            font-weight: 900 !important;
+            font-size: 1.55rem !important;
+        }
+
+        .ticket-table td.empty {
+            background: #ffffff !important;
+            border: 1px solid #d0d0d0 !important;
+        }
+
+        .ticket-table td.number.marked {
+            background: #ffaa00 !important;
+            color: #000000 !important;
+            font-weight: 900 !important;
+            box-shadow: inset 0 0 0 3px #ff2a00 !important;
+        }
+
+        .booked-ticket-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .booked-ticket-name {
+            color: var(--theme-accent-secondary);
+            font-weight: 700;
+            font-size: var(--font-size-md);
+            letter-spacing: 0.5px;
+        }
+
+        .booked-ticket-id {
+            color: var(--theme-accent);
+            font-size: var(--font-size-xs);
+            letter-spacing: 1px;
+        }
+
+        .pinned-tickets-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--theme-accent);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-top: 10px;
+        }
+
+        .pinned-label {
+            color: var(--theme-accent-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .clear-all-btn {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            color: #ffcccc;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-all-btn:hover {
+            background: rgba(255, 0, 0, 0.4);
+        }
+
+        .pinned-remove-btn {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            color: #ffcccc;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .pinned-remove-btn:hover {
+            background: rgba(255, 0, 0, 0.5);
+        }
+
+        .preselect-btn {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid var(--theme-accent);
+            background: rgba(0, 0, 0, 0.8);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+        }
+
+        .preselect-btn.selected {
+            background: var(--theme-accent);
+            box-shadow: 0 0 12px var(--theme-accent-glow);
+            animation: selectPop 0.3s ease-out;
+        }
+
+        .preselect-check {
+            color: #000;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .preselect-btn.selected .preselect-check {
+            display: block;
+        }
+
+        .booked-ticket-card.preselected-card {
+            border-color: var(--theme-accent) !important;
+            box-shadow: 0 0 16px var(--theme-accent-glow);
+        }
+
+        @keyframes selectPop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* WhatsApp Book Now Button */
+        .book-now-btn {
+            background: linear-gradient(45deg, #128C7E, #25D366);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .book-now-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 211, 102, 0.5);
+        }
+
+        .book-now-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .winner-list {
+            list-style: none;
+            margin-top: var(--spacing-md);
+        }
+
+        .winner-item {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: linear-gradient(90deg, var(--theme-accent-glow) 0%, transparent 100%);
+            border-left: 3px solid var(--theme-accent-secondary);
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-body);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px;
+        }
+
+        .winner-prize {
+            color: var(--neon-yellow);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .no-ticket-msg {
+            grid-column: 1 / -1;
+            width: 100%;
+            text-align: center;
+            padding: var(--spacing-lg);
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+            box-sizing: border-box;
+        }
+
+        /* Game Tickets Panel Styling (100% Transparent / Floating Tickets) */
+        .game-tickets-panel {
+            background: transparent !important;
+            border: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            position: relative;
+        }
+
+        .game-tickets-panel::before {
+            display: none !important;
+        }
+
+        /* Search Bar Wrapper */
+        .search-bar-wrapper {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+        }
+
+        /* Modern Input Styling */
+        #ticketSearchInput {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            border: 1px solid rgba(255, 136, 0, 0.25);
+            border-radius: 30px 0 0 30px;
+            font-family: var(--font-body);
+            font-size: var(--font-size-md);
+            transition: all 0.3s ease;
+            outline: none;
+            border-right: none;
+        }
+
+        #ticketSearchInput:focus {
+            border-color: var(--theme-accent, #ff8800);
+            box-shadow: 0 0 15px rgba(255, 120, 0, 0.25);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Search Icon Button */
+        .search-icon-btn {
+            width: 52px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--theme-button-bg, linear-gradient(135deg, #ff9900 0%, #ff2a00 100%));
+            border: 1px solid rgba(255, 120, 0, 0.25);
+            border-left: none;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            padding: 0;
+        }
+
+        .search-icon-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #ffffff;
+            transition: transform 0.2s ease;
+        }
+
+        .search-icon-btn:hover {
+            background: var(--theme-accent-secondary, #ffcc00);
+            border-color: rgba(255, 204, 0, 0.5);
+        }
+
+        .search-icon-btn:hover svg {
+            fill: #000000;
+            transform: scale(1.15);
+        }
+
+        .search-icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* CTA Section Responsive Styles */
+        .cta-section {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            padding: var(--spacing-xl);
+            background: var(--theme-panel-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--theme-accent);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 8px 32px var(--theme-panel-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .cta-header-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .cta-title {
+            font-family: var(--font-body);
+            color: var(--theme-accent-secondary);
+            margin-bottom: var(--spacing-md);
+            font-size: 2.2rem;
+            text-shadow: 0 0 15px var(--theme-accent-glow);
+            line-height: 1.2;
+        }
+
+        .cta-text {
+            color: var(--theme-text-secondary);
+            margin-bottom: var(--spacing-lg);
+            font-size: 1.1rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 16px 48px;
+            font-size: 1.2rem;
+            background: var(--theme-button-bg);
+            color: var(--theme-button-text);
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px var(--theme-accent-glow);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 198, 0.6);
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        /* CTA Subtitle - shown when booking is closed */
+        .cta-subtitle {
+            margin-top: var(--spacing-sm);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-style: italic;
+            min-height: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* Booking Closed State */
+        .cta-button.booking-closed {
+            background: linear-gradient(45deg, rgba(255, 76, 76, 0.3), rgba(180, 40, 40, 0.3));
+            color: rgba(255, 255, 255, 0.5);
+            border: 2px solid rgba(255, 76, 76, 0.5);
+            box-shadow: 0 4px 15px rgba(255, 76, 76, 0.2);
+            pointer-events: none;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .cta-button.booking-closed:hover {
+            transform: none;
+            box-shadow: 0 4px 15px rgba(255, 76, 76, 0.2);
+        }
+
+        /* Smooth transition between states */
+        .cta-button {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cta-title,
+        .cta-text {
+            transition: all 0.3s ease;
+        }
+
+        /* When booking is closed, adjust title and text colors */
+        .cta-section.closed .cta-title {
+            color: rgba(255, 255, 255, 0.6);
+            text-shadow: 0 0 10px rgba(255, 76, 76, 0.3);
+        }
+
+        .cta-section.closed .cta-text {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+
+        @media (max-width: 968px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: var(--spacing-md);
+            }
+
+            .cta-section {
+                padding: var(--spacing-lg) var(--spacing-md);
+                border-radius: var(--radius-lg);
+            }
+
+            .cta-title {
+                font-size: 1.6rem;
+                margin-bottom: var(--spacing-sm);
+                line-height: 1.3;
+            }
+
+            .cta-text {
+                font-size: 1rem;
+                margin-bottom: var(--spacing-md);
+                line-height: 1.5;
+            }
+
+            .cta-button {
+                width: 100%;
+                padding: 16px 20px;
+                font-size: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                /* Touch-friendly minimum size */
+                min-height: 48px;
+                height: auto;
+                /* Allow text to wrap on mobile */
+                white-space: normal;
+                word-break: break-word;
+                hyphens: auto;
+                text-align: center;
+                line-height: 1.3;
+            }
+
+            /* Mobile-specific icon sizing */
+            .cta-button #ctaIcon {
+                font-size: 1.2em;
+                flex-shrink: 0;
+            }
+
+            /* Subtitle adjustments for mobile */
+            .cta-subtitle {
+                font-size: 0.8rem;
+                line-height: 1.4;
+                padding: 0 var(--spacing-sm);
+            }
+
+            /* Ensure closed state is clear on mobile */
+            .cta-button.booking-closed {
+                opacity: 0.75;
+                border-width: 2px;
+            }
+
+            .wheel-center {
+                width: 38%;
+                height: 38%;
+                min-width: 90px;
+                min-height: 90px;
+                border-width: 3px;
+            }
+
+            .wheel-center-number {
+                font-size: clamp(32px, 14vw, 48px);
+            }
+
+            .wheel-center-label {
+                font-size: clamp(8px, 2.5vw, 10px);
+                letter-spacing: 1px;
+            }
+
+            .number-panel,
+            .ticket-section {
+                padding: var(--spacing-lg);
+            }
+
+            .number-panel h2 {
+                font-size: var(--font-size-xl) !important;
+            }
+
+
+
+
+            .ticket-section h3 {
+                font-size: var(--font-size-lg) !important;
+            }
+
+            .ticket-table td {
+                height: 35px;
+                font-size: var(--font-size-sm);
+            }
+
+            .ticket-table td.number {
+                font-size: 1.15rem !important;
+            }
+
+            .booked-ticket-card {
+                padding: var(--spacing-sm);
+            }
+
+            .booked-ticket-name {
+                font-size: var(--font-size-sm);
+            }
+
+            #ticketSearchInput {
+                padding: 10px 16px;
+                font-size: var(--font-size-sm);
+            }
+        }
+
+        /* Extra small devices - Enhanced CTA mobile optimization */
+        @media (max-width: 400px) {
+            .ticket-table td.number {
+                font-size: 1rem !important;
+            }
+
+            .cta-title {
+                font-size: 1.4rem;
+                margin-bottom: 8px;
+            }
+
+            .cta-text {
+                font-size: 0.9rem;
+                line-height: 1.4;
+            }
+
+            .cta-button {
+                padding: 14px 20px;
+                font-size: 0.9rem;
+                min-height: 44px;
+            }
+
+            .cta-subtitle {
+                font-size: 0.75rem;
+                margin-top: 6px;
+            }
+
+            /* Prevent text overflow on very small screens */
+            .cta-section {
+                padding: var(--spacing-md) var(--spacing-sm);
+            }
+        }
+
+        /* Tablet optimization for better CTA display */
+        @media (min-width: 601px) and (max-width: 768px) {
+            .cta-title {
+                font-size: 1.8rem;
+            }
+
+            .cta-button {
+                width: auto;
+                min-width: 280px;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+
+
+        @media (max-width: 400px) {
+            .wheel-center {
+                width: 42%;
+                height: 42%;
+                min-width: 85px;
+                min-height: 85px;
+            }
+
+            .wheel-center-number {
+                font-size: clamp(28px, 15vw, 42px);
+            }
+
+            .game-header img {
+                max-width: 200px !important;
+            }
+
+            .winner-item {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+
+        /* Landscape mobile optimization */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .cta-section {
+                padding: var(--spacing-md);
+            }
+
+            .cta-title {
+                font-size: 1.3rem;
+                margin-bottom: 6px;
+            }
+
+            .cta-text {
+                font-size: 0.85rem;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .cta-button {
+                padding: 12px 20px;
+                min-height: 40px;
+                font-size: 0.9rem;
+            }
+
+            .cta-subtitle {
+                font-size: 0.7rem;
+                margin-top: 4px;
+            }
+        }
+
+        /* Last Called Numbers Styling */
+        .last-called-section {
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .last-called-title {
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+        }
+
+        .last-called-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            min-height: 50px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--theme-accent) transparent;
+        }
+
+        .last-called-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .last-called-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .last-called-container::-webkit-scrollbar-thumb {
+            background: var(--theme-accent);
+            border-radius: 3px;
+        }
+
+        .last-called-number {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 10, 40, 0.5);
+            border: 1px solid rgba(0, 255, 198, 0.3);
+            border-radius: var(--radius-sm);
+            color: var(--theme-last-called);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            /* Slide-in Animation */
+            opacity: 0;
+            animation: slideInRight 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            flex-shrink: 0;
+        }
+
+        /* Highlight the most recent number */
+        .last-called-number.latest {
+            border-color: var(--theme-last-called-active);
+            color: var(--theme-last-called-active);
+            box-shadow: 0 0 15px rgba(255, 210, 28, 0.4);
+            transform: scale(1.1);
+            background: rgba(255, 210, 28, 0.15);
+        }
+
+        .last-called-empty {
+            color: rgba(255, 255, 255, 0.3);
+            font-style: italic;
+            font-size: 0.9rem;
+            padding: var(--spacing-sm);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px) scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        /* Mobile Adjustments for Last Called Numbers */
+        @media (max-width: 600px) {
+            .last-called-container {
+                gap: 6px;
+                min-height: 44px;
+                max-height: 200px;
+                padding: 6px;
+            }
+
+            .last-called-number {
+                width: 38px;
+                height: 38px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .last-called-container {
+                gap: 4px;
+                min-height: 40px;
+                max-height: 160px;
+            }
+
+            .last-called-number {
+                width: 32px;
+                height: 32px;
+                font-size: 0.75rem;
+                border-radius: var(--radius-xs, 4px);
+            }
+
+            .last-called-title {
+                font-size: 0.8rem;
+                margin-bottom: var(--spacing-sm);
+            }
+        }
+
+        /* Floating Number Popup Styling */
+        .floating-number-popup {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: var(--theme-panel-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--theme-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px var(--theme-accent-glow);
+            z-index: 999;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            /* Initially allow clicks through if needed */
+        }
+
+        .floating-number-popup.hidden {
+            opacity: 0;
+            transform: scale(0.5) translateY(20px);
+            pointer-events: none;
+        }
+
+        .floating-number-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--theme-accent-secondary);
+            font-family: var(--font-heading);
+            text-shadow: 0 0 10px var(--theme-accent-glow);
+        }
+
+        /* Pop animation on number change */
+        @keyframes numberPop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .floating-number-popup.pop {
+            animation: numberPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 30px rgba(255, 210, 28, 0.6);
+        }
+
+        /* Mobile adjustments for floating popup */
+        @media (max-width: 600px) {
+            .floating-number-popup {
+                width: 60px;
+                height: 60px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .floating-number-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* ========== ROLE SWITCH BUTTON ========== */
+        .role-switch-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 9998;
+            width: 44px;
+            height: 44px;
+            background: var(--theme-panel-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--theme-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 16px var(--theme-accent-glow), 0 2px 8px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .role-switch-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 24px var(--theme-accent-glow), 0 4px 12px rgba(0, 0, 0, 0.5);
+            border-color: var(--theme-accent-secondary);
+        }
+
+        .role-switch-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--theme-accent);
+            transition: fill 0.3s ease;
+        }
+
+        .role-switch-btn:hover svg {
+            fill: var(--theme-accent-secondary);
+        }
+
+        /* Role Popup Modal */
+        .role-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(10, 5, 20, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .role-popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .role-popup-card {
+            background: var(--glass-bg-premium);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--theme-accent);
+            border-radius: 24px;
+            padding: 32px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px var(--theme-accent-glow);
+            transform: scale(0.8) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 320px;
+            width: 90%;
+            position: relative;
+        }
+
+        .role-popup-overlay.active .role-popup-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .role-popup-title {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            color: var(--theme-accent-secondary);
+            margin-bottom: 8px;
+            text-shadow: 0 0 15px var(--theme-accent-glow);
+        }
+
+        .role-popup-subtitle {
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            color: var(--theme-text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .role-popup-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .role-option-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 14px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .role-option-btn.admin {
+            background: var(--theme-button-bg);
+            color: var(--theme-button-text);
+            border-color: var(--theme-accent);
+        }
+
+        .role-option-btn.admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--theme-accent-glow);
+        }
+
+        .role-option-btn.agent {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--theme-text-primary);
+            border-color: var(--theme-panel-border);
+        }
+
+        .role-option-btn.agent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.1);
+            border-color: var(--theme-accent-secondary);
+            color: var(--theme-accent-secondary);
+        }
+
+        .role-option-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .role-popup-close {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 32px;
+            height: 32px;
+            background: rgba(10, 5, 20, 0.9);
+            border: 2px solid var(--theme-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-popup-close:hover {
+            background: var(--theme-accent);
+            transform: rotate(90deg);
+        }
+
+        .role-popup-close svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--theme-accent);
+            transition: fill 0.3s ease;
+        }
+
+        .role-popup-close:hover svg {
+            fill: #000;
+        }
+
+        @media (max-width: 400px) {
+            .role-switch-btn {
+                top: 16px;
+                right: 16px;
+                width: 40px;
+                height: 40px;
+            }
+
+            .role-switch-btn svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .role-popup-card {
+                padding: 24px 28px;
+            }
+
+            .role-popup-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* ========== MOBILE PERFORMANCE OPTIMIZATIONS ========== */
+        @media (max-width: 768px) {
+
+            /* Remove fixed background - #1 cause of scroll lag */
+            body {
+                background-attachment: scroll !important;
+            }
+
+            /* Reduce expensive backdrop-filter blur on mobile */
+            .number-panel,
+            .ticket-section,
+            .winner-section,
+            .role-popup-overlay,
+            .cta-section {
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+            }
+
+            /* Simplify box-shadows for mobile GPU */
+            .number-panel,
+            .ticket-section {
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            }
+
+            /* GPU acceleration for animated elements */
+            .wheel-svg {
+                will-change: transform;
+                transform: translateZ(0);
+                filter: none;
+            }
+
+            .wheel-center {
+                will-change: auto;
+                box-shadow: 0 4px 20px rgba(255, 210, 28, 0.3);
+            }
+
+            /* Content containment for off-screen sections */
+            .booked-tickets-grid {
+                content-visibility: auto;
+                contain-intrinsic-size: 0 400px;
+            }
+
+            .winner-list {
+                content-visibility: auto;
+                contain-intrinsic-size: 0 200px;
+            }
+
+            /* CSS Containment for layout isolation */
+            .ticket-section {
+                contain: layout style;
+            }
+
+            /* Optimize touch scrolling */
+            .game-container {
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-y;
+            }
+
+            /* Reduce animation complexity - faster transitions */
+            .wheel-slice {
+                transition: opacity 0.3s ease-out;
+            }
+
+            .last-called-number {
+                animation-duration: 0.2s;
+            }
+
+            /* Disable hover effects on mobile (saves repaints) */
+            .booked-ticket-card:hover,
+            .winner-item:hover,
+            .ticket-table td.number:hover {
+                transform: none;
+                box-shadow: inherit;
+            }
+
+            /* Disable all non-essential transitions */
+            .booked-ticket-card,
+            .ticket-table td,
+            .winner-item {
+                transition: none;
+            }
+
+            /* Disable pulse animation on mobile to save GPU */
+            .wheel-center-number,
+            .game-status.active {
+                animation: none;
+            }
+        }
+
+        /* Ultra-low-end device optimizations */
+        @media (max-width: 400px) {
+
+            .number-panel,
+            .ticket-section,
+            .winner-section,
+            .cta-section {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+
+            .wheel-glow {
+                display: none;
+            }
+
+            /* Disable pulse animations to save GPU */
+            .wheel-center-number {
+                animation: none;
+                text-shadow: 0 0 10px var(--theme-accent-glow);
+            }
+        }
+    </style>
+    <style>
+        /* ========== REDESIGNED PHOENIX WINNER SECTION ========== */
+        .winner-section-panel {
+            background: var(--glass-bg-premium, rgba(22, 6, 12, 0.85)) !important;
+            border: 1px solid rgba(255, 136, 0, 0.25) !important;
+            backdrop-filter: blur(16px);
+            border-radius: var(--radius-xl, 16px);
+            padding: var(--spacing-lg, 20px) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .winner-section-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--theme-accent, #ff8800), var(--theme-accent-secondary, #ffcc00), var(--theme-accent, #ff8800));
+        }
+
+        .winner-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md, 15px);
+            border-bottom: 1px solid rgba(255, 136, 0, 0.15);
+            padding-bottom: 10px;
+        }
+
+        .winner-panel-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .winner-panel-icon {
+            font-size: 1.4rem;
+            filter: drop-shadow(0 0 8px rgba(255, 204, 0, 0.6));
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .winner-panel-title {
+            font-family: 'Space Grotesk', sans-serif !important;
+            font-size: var(--font-size-xl, 1.4rem) !important;
+            font-weight: 700 !important;
+            color: #ffffff !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0 !important;
+            background: linear-gradient(45deg, #ffffff, var(--theme-accent-secondary, #ffcc00));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none !important;
+        }
+
+        .winner-panel-count-badge {
+            background: rgba(255, 136, 0, 0.15);
+            border: 1px solid rgba(255, 136, 0, 0.3);
+            color: var(--theme-accent-secondary, #ffcc00);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(255, 136, 0, 0.1);
+        }
+
+        /* Winner Search Bar */
+        .winner-search-bar-wrapper {
+            position: relative;
+            margin-bottom: var(--spacing-md, 15px);
+            width: 100%;
+        }
+
+        .winner-search-bar-wrapper input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 136, 0, 0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            padding-right: 36px;
+            color: #ffffff;
+            font-family: var(--font-body), sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .winner-search-bar-wrapper input:focus {
+            border-color: var(--theme-accent, #ff8800);
+            box-shadow: 0 0 12px rgba(255, 136, 0, 0.25);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .winner-search-clear-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .winner-search-clear-btn:hover {
+            color: var(--theme-accent, #ff8800);
+        }
+
+        /* Winner Cards */
+        .winner-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .winner-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+
+        .winner-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 136, 0, 0.35);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 136, 0, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Highlight special prizes (like Full House) */
+        .winner-card.prize-highlight {
+            background: linear-gradient(135deg, rgba(255, 136, 0, 0.05) 0%, rgba(255, 204, 0, 0.02) 100%);
+            border: 1px solid rgba(255, 204, 0, 0.2);
+        }
+        
+        .winner-card.prize-highlight:hover {
+            border-color: rgba(255, 204, 0, 0.55);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 204, 0, 0.25);
+        }
+
+        .winner-card-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .winner-card.prize-highlight .winner-card-header {
+            background: rgba(255, 204, 0, 0.05);
+            border-bottom-color: rgba(255, 204, 0, 0.1);
+        }
+
+        .winner-card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .winner-card.prize-highlight .winner-card-title {
+            color: var(--theme-accent-secondary, #ffcc00);
+        }
+
+        .winner-card-title-icon {
+            font-size: 1rem;
+        }
+
+        .winner-card-badge {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .winner-card.prize-highlight .winner-card-badge {
+            background: rgba(255, 204, 0, 0.15);
+            color: var(--theme-accent-secondary, #ffcc00);
+            border: 1px solid rgba(255, 204, 0, 0.2);
+        }
+
+        /* Winner Row inside Card */
+        .winner-rows-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .winner-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            transition: background-color 0.2s;
+        }
+
+        .winner-row:last-child {
+            border-bottom: none;
+        }
+
+        .winner-row:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .winner-info-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0; /* Prevents overflow */
+        }
+
+        .winner-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--theme-accent, #ff8800), var(--theme-accent-secondary, #ffcc00));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(255, 136, 0, 0.3);
+            flex-shrink: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .winner-details {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .winner-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .winner-tickets-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .winner-ticket-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .winner-ticket-pill.main-winning-ticket {
+            background: rgba(255, 136, 0, 0.15);
+            border-color: rgba(255, 136, 0, 0.35);
+            color: var(--theme-accent, #ff8800);
+            box-shadow: 0 0 6px rgba(255, 136, 0, 0.1);
+        }
+
+        /* View Details Button */
+        .winner-row-action {
+            margin-left: 12px;
+            flex-shrink: 0;
+        }
+
+        .winner-action-view-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        .winner-action-view-btn:hover {
+            background: linear-gradient(135deg, var(--theme-accent, #ff8800), var(--theme-accent-secondary, #ffcc00));
+            color: #000000;
+            border-color: transparent;
+            box-shadow: 0 0 15px rgba(255, 136, 0, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .winner-action-view-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+        }
+
+        /* No Winners Placeholder */
+        .no-winners-placeholder {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed rgba(255, 136, 0, 0.15);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .no-winners-icon {
+            font-size: 2.2rem;
+            filter: grayscale(0.2) opacity(0.7);
+            animation: pulsePlaceholder 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulsePlaceholder {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.08); opacity: 0.95; }
+        }
+
+        .no-winners-text {
+            font-family: var(--font-body), sans-serif;
+            color: rgba(255, 225, 210, 0.5);
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        /* Slide-in animation for winner cards */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .winner-card.new-winner-animated {
+            animation: slideInUp 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        @keyframes floatPlaceholderIcon {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.03); }
+        }
+
+        /* ========== MODAL STYLES (Popup) ========== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal:not(.hidden) {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .modal-content {
+            background: var(--theme-panel-bg);
+            border: 1px solid var(--theme-panel-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            max-width: 90%;
+            width: 500px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px var(--theme-accent-glow);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal:not(.hidden) .modal-content {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--theme-text-secondary);
+            font-size: 2rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            color: var(--theme-accent-secondary);
+        }
+
+        /* Responsive Ticket Table in Modal */
+        .ticket-container {
+            overflow-x: auto;
+            padding: 10px;
+        }
+
+        /* ===== WINNER COUNT BADGE (JACKPOT TAMBOLA FLUID THEME) ===== */
+        .winner-count-badge {
+            position: fixed !important;
+            top: 20px !important;
+            left: 20px !important;
+            z-index: 9999 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            background: rgba(15, 6, 28, 0.88) !important;
+            border: 2px solid #00d2ff !important;
+            border-radius: 30px !important;
+            padding: 4px 6px 4px 14px !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 210, 255, 0.4) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+        }
+
+        .winner-icon-box {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        .winner-trophy-svg {
+            width: 18px !important;
+            height: 18px !important;
+            fill: #ffd600 !important;
+            filter: drop-shadow(0 0 6px rgba(255, 214, 0, 0.8)) !important;
+        }
+
+        .winner-count-label {
+            font-family: 'Space Grotesk', sans-serif !important;
+            font-size: 0.95rem !important;
+            font-weight: 900 !important;
+            color: #ffffff !important;
+            letter-spacing: 1px !important;
+            text-transform: uppercase !important;
+        }
+
+        .winner-count-pill {
+            background: linear-gradient(135deg, #e040fb 0%, #7b006b 100%) !important;
+            border: 1.5px solid #e040fb !important;
+            border-radius: 20px !important;
+            padding: 4px 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 2px 10px rgba(224, 64, 251, 0.5) !important;
+        }
+
+        .winner-count-number {
+            font-family: 'Space Grotesk', monospace !important;
+            font-size: 0.95rem !important;
+            font-weight: 900 !important;
+            color: #ffffff !important;
+            letter-spacing: 0.5px !important;
+        }
+    </style>
+</head>
+
+<body
+    style="background: url('assets/fluid-bg.png') no-repeat center center fixed; background-size: cover; min-height: 100vh; color: #ffffff;">
+    <!-- Role Switch Button moved to .game-container -->
+
+    <!-- Role Popup Modal -->
+    <div class="role-popup-overlay" id="rolePopupOverlay" onclick="closeRolePopupOutside(event)">
+        <div class="role-popup-card">
+            <button class="role-popup-close" onclick="toggleRolePopup()">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+            </button>
+            <h3 class="role-popup-title">Switch Role</h3>
+            <p class="role-popup-subtitle">Select your dashboard</p>
+            <div class="role-popup-options">
+                <a href="pages/agent" class="role-option-btn admin">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
+                    </svg>
+                    Admin Panel
+                </a>
+                <a href="pages/sub-agent" class="role-option-btn agent">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                    </svg>
+                    Agent Panel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleRolePopup() {
+            const overlay = document.getElementById('rolePopupOverlay');
+            overlay.classList.toggle('active');
+        }
+
+        function closeRolePopupOutside(event) {
+            if (event.target.id === 'rolePopupOverlay') {
+                toggleRolePopup();
+            }
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('rolePopupOverlay');
+                if (overlay.classList.contains('active')) {
+                    toggleRolePopup();
+                }
+            }
+        });
+    </script>
+
+    <!-- Winner Count Display -->
+    <div class="winner-count-badge" id="winnerCountDisplay">
+        <div class="winner-icon-box">
+            <svg viewBox="0 0 24 24" class="winner-trophy-svg" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V18H8v2h8v-2h-3v-2.1c2.08-.4 3.71-2.02 4.39-4.94C19.08 10.63 21 8.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" />
+            </svg>
+            <span class="winner-count-label">Winners</span>
+        </div>
+        <div class="winner-count-pill">
+            <span class="winner-count-number" id="winnerCountValue">0/0</span>
+        </div>
+    </div>
+
+    <!-- Navigation Removed -->
+
+
+
+    <!-- Main Content -->
+    <div class="game-container" style="padding-top: 15px; position: relative;">
+        <!-- Phoenix Hero Section -->
+        <div class="phoenix-hero-container">
+            <div class="game-status" id="gameStatus" style="display: none !important;">Game Not Started</div>
+
+            <!-- Countdown Display (Hidden by default) -->
+            <div id="gameCountdownPanel" class="countdown-panel"
+                style="display: none; position: relative; z-index: 2; margin-bottom: 16px;">
+                <div class="countdown-label">Game Starts In</div>
+                <div class="countdown-timer" id="gameCountdownTimer">00:00:00</div>
+            </div>
+
+            <div class="phoenix-hero-banner-wrapper">
+                <img src="assets/phoenix-hero.jpg?v=2" alt="Jackpot Tambola - You may be the next bumper winner"
+                    class="phoenix-hero-banner-img">
+            </div>
+        </div>
+
+        <!-- 1. Circular Action Icons Row (Call, WhatsApp, Agent, Lock) -->
+        <div style="display: flex; justify-content: center; align-items: center; gap: 18px; margin: 15px auto 20px auto;">
+            <!-- Call Button -->
+            <div onclick="openCallNow()" title="Call Now" style="width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #e91e63, #c2185b); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(233,30,99,0.5); border: 2px solid rgba(255,255,255,0.3);">
+                <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #ffffff;"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </div>
+            <!-- WhatsApp Button -->
+            <div onclick="openWhatsAppGroup()" title="WhatsApp Group" style="width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #00897b, #004d40); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,137,123,0.5); border: 2px solid rgba(255,255,255,0.3);">
+                <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #ffffff;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </div>
+            <!-- Agent List Button -->
+            <div onclick="openAgentListModal()" title="Agent List" style="width: 46px; height: 46px; border-radius: 50%; background: #ffd600; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(255,214,0,0.5); border: 2px solid rgba(255,255,255,0.3);">
+                <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #000000;"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <!-- Lock Button -->
+            <div onclick="toggleRolePopup()" title="Change Password / Lock" style="width: 46px; height: 46px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(255,255,255,0.4); border: 2px solid rgba(255,255,255,0.8);">
+                <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: #000000;"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            </div>
+        </div>
+
+
+        <!-- 3. Game Schedule Display Bar (Date | Timer | Time) -->
+        <div class="game-schedule-bar" id="gameScheduleBar">
+            <div class="schedule-card">
+                <div class="schedule-card-header">Date</div>
+                <div class="schedule-card-value" id="scheduleDateValue">--/--/----</div>
+            </div>
+            <div class="schedule-card">
+                <div class="schedule-card-header">Timer</div>
+                <div class="schedule-card-value" id="scheduleTimerValue">00:00:00</div>
+            </div>
+            <div class="schedule-card">
+                <div class="schedule-card-header">Time</div>
+                <div class="schedule-card-value" id="scheduleTimeValue">--:--:-- --</div>
+            </div>
+        </div>
+
+        <!-- Agent List Modal Overlay -->
+        <div class="agent-list-overlay" id="agentListOverlay" onclick="closeAgentListOutside(event)">
+            <div class="agent-list-card">
+                <button class="agent-list-close" onclick="closeAgentListModal()">&times;</button>
+                <h3 class="agent-list-title">👥 Our Agents</h3>
+                <ul class="agent-list-items" id="agentListItems">
+                    <li class="agent-list-empty">Loading agents...</li>
+                </ul>
+            </div>
+        </div>
+
+        <script>
+            function openWhatsAppGroup() {
+                try {
+                    const link = GameController.getWhatsAppGroupLink();
+                    if (link) {
+                        window.open(link, '_blank');
+                    } else {
+                        alert('WhatsApp group link is not set yet. Contact admin.');
+                    }
+                } catch (e) {
+                    alert('Error: Could not open WhatsApp group.');
+                }
+            }
+
+            function openCallNow() {
+                try {
+                    const number = GameController.getAdminContactNumber();
+                    if (number) {
+                        window.open(`whatsapp://send?phone=${number}`, '_blank');
+                    } else {
+                        alert('Admin contact number not set yet.');
+                    }
+                } catch (e) {
+                    alert('Error: Could not open contact.');
+                }
+            }
+
+            async function openAgentListModal() {
+                try {
+                    const overlay = document.getElementById('agentListOverlay');
+                    const listEl = document.getElementById('agentListItems');
+                    overlay.classList.add('active');
+                    listEl.innerHTML = '<li class="agent-list-empty">Loading agents...</li>';
+
+                    const names = await GameController.getSubAgentNames();
+                    if (names && names.length > 0) {
+                        listEl.innerHTML = names.map(n => `<li>${n}</li>`).join('');
+                    } else {
+                        listEl.innerHTML = '<li class="agent-list-empty">No agents found</li>';
+                    }
+                } catch (e) {
+                    document.getElementById('agentListItems').innerHTML = '<li class="agent-list-empty">Error loading agents</li>';
+                }
+            }
+
+            function closeAgentListModal() {
+                document.getElementById('agentListOverlay').classList.remove('active');
+            }
+
+            function closeAgentListOutside(event) {
+                if (event.target.id === 'agentListOverlay') closeAgentListModal();
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeAgentListModal();
+                    closeBookingDashboardModal();
+                }
+            });
+
+            window.calculateBookingDashboardStats = function(bookedTickets) {
+                const totalBooked = Array.isArray(bookedTickets) ? bookedTickets.length : 0;
+                let fullSheets = 0;
+                let halfSheets = 0;
+
+                const sheetGroups = {};
+
+                (bookedTickets || []).forEach(ticket => {
+                    let idStr = (ticket && typeof ticket === 'object') ? (ticket.id || ticket.ticketId || '') : String(ticket);
+                    const idVal = parseInt(String(idStr).replace(/^TN-/i, ''), 10);
+
+                    if (!isNaN(idVal) && idVal > 0) {
+                        const sheetId = Math.ceil(idVal / 6);
+                        if (!sheetGroups[sheetId]) {
+                            sheetGroups[sheetId] = [];
+                        }
+                        sheetGroups[sheetId].push(idVal);
+                    }
+                });
+
+                Object.values(sheetGroups).forEach(group => {
+                    group.sort((a, b) => a - b);
+
+                    // 1. FULL SHEET CHECK (all 6 tickets of sheet booked)
+                    if (group.length === 6) {
+                        fullSheets++;
+                    }
+
+                    // 2. HALF SHEET CHECK (3 consecutive tickets in sheet)
+                    if (group.length >= 3) {
+                        for (let i = 0; i <= group.length - 3; i++) {
+                            if (group[i + 1] === group[i] + 1 && group[i + 2] === group[i] + 2) {
+                                halfSheets++;
+                            }
+                        }
+                    }
+                });
+
+                return {
+                    ticketBooked: totalBooked,
+                    halfSheetBooked: halfSheets,
+                    fullSheetBooked: fullSheets
+                };
+            };
+
+            window.updateBookingDashboardStatsFromState = function(state) {
+                const booked = (state && state.bookedTickets) ? state.bookedTickets : [];
+                const stats = window.calculateBookingDashboardStats(booked);
+
+                const elT = document.getElementById('bookingStatTicket');
+                const elH = document.getElementById('bookingStatHalf');
+                const elF = document.getElementById('bookingStatFull');
+
+                if (elT) elT.textContent = stats.ticketBooked;
+                if (elH) elH.textContent = stats.halfSheetBooked;
+                if (elF) elF.textContent = stats.fullSheetBooked;
+            };
+
+            let _bookingModalBusy = false;
+
+            async function openBookingDashboardModal() {
+                if (_bookingModalBusy) return;
+                _bookingModalBusy = true;
+
+                const modal = document.getElementById('bookingDashboardModal');
+                const grid = document.getElementById('bookingTicketsGrid');
+                if (!modal || !grid) { _bookingModalBusy = false; return; }
+
+                modal.classList.add('active');
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#fff; padding:20px;">Loading tickets...</div>';
+
+                try {
+                    const gameId = await TambolaGame.getCurrentGameId();
+                    if (!gameId) {
+                        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#fff; padding:20px;">No active game found.</div>';
+                        _bookingModalBusy = false;
+                        return;
+                    }
+
+                    const [availableTickets, gameState] = await Promise.all([
+                        TambolaGame.getAvailableTickets(),
+                        TambolaGame.getGameState()
+                    ]);
+
+                    const bookedTickets = gameState.bookedTickets || [];
+                    const bookingClosed = gameState.bookingClosed || false;
+                    const isGameActive = gameState.gameActive || false;
+
+                    // Merge available + booked into deduplicated sorted list
+                    const ticketMap = new Map();
+                    [...availableTickets, ...bookedTickets].forEach(t => {
+                        if (ticketMap.has(t.id)) {
+                            const existing = ticketMap.get(t.id);
+                            if (!existing.booked && t.booked) ticketMap.set(t.id, t);
+                        } else {
+                            ticketMap.set(t.id, t);
+                        }
+                    });
+
+                    const allTickets = Array.from(ticketMap.values()).sort((a, b) => {
+                        const numA = parseInt(String(a.id).replace(/^[A-Za-z]+-/, '')) || 0;
+                        const numB = parseInt(String(b.id).replace(/^[A-Za-z]+-/, '')) || 0;
+                        return numA - numB;
+                    });
+
+                    window._bookingClosed = bookingClosed || isGameActive;
+
+                    grid.innerHTML = '';
+
+                    if (allTickets.length === 0) {
+                        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#fff; padding:20px;">No tickets available.</div>';
+                        _bookingModalBusy = false;
+                        return;
+                    }
+
+                    // Render ticket pills
+                    const fragment = document.createDocumentFragment();
+                    allTickets.forEach(ticket => {
+                        const isBooked = !!ticket.booked;
+                        const ticketNum = String(ticket.id).replace(/^TN-/i, '');
+
+                        const pill = document.createElement('div');
+                        pill.className = `booking-ticket-pill${isBooked ? ' booked' : ''}`;
+                        pill.textContent = ticketNum;
+                        pill.dataset.id = ticket.id;
+
+                        if (!isBooked && !bookingClosed && !isGameActive) {
+                            pill.onclick = () => pill.classList.toggle('selected');
+                        } else if (!isBooked) {
+                            pill.style.opacity = '0.5';
+                            pill.style.cursor = 'not-allowed';
+                        }
+
+                        fragment.appendChild(pill);
+                    });
+                    grid.appendChild(fragment);
+
+                    // Update summary stats using Agent Page sheet calculation algorithm
+                    if (window.updateBookingDashboardStatsFromState) {
+                        window.updateBookingDashboardStatsFromState(gameState);
+                    }
+
+                } catch (e) {
+                    console.error('Booking Dashboard error:', e);
+                    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#ff4c4c; padding:20px;">Error loading tickets. Please try again.</div>';
+                }
+
+                _bookingModalBusy = false;
+            }
+
+            function closeBookingDashboardModal() {
+                const modal = document.getElementById('bookingDashboardModal');
+                if (modal) modal.classList.remove('active');
+                _bookingModalBusy = false;
+            }
+
+            function closeBookingModalOutside(event) {
+                if (event.target.id === 'bookingDashboardModal') closeBookingDashboardModal();
+            }
+
+            function clearBookingSelections() {
+                const pills = document.querySelectorAll('.booking-ticket-pill.selected');
+                pills.forEach(p => p.classList.remove('selected'));
+            }
+
+            function selectBookingType(type) {
+                clearBookingSelections();
+                const availablePills = Array.from(document.querySelectorAll('.booking-ticket-pill:not(.booked)'));
+                if (availablePills.length === 0) {
+                    alert('No available tickets left to select!');
+                    return;
+                }
+
+                if (type === 'random') {
+                    const randomPill = availablePills[Math.floor(Math.random() * availablePills.length)];
+                    randomPill.classList.add('selected');
+                } else if (type === 'half') {
+                    let found = false;
+                    for (let i = 0; i <= availablePills.length - 3; i++) {
+                        const num1 = parseInt(availablePills[i].textContent);
+                        const num2 = parseInt(availablePills[i + 1].textContent);
+                        const num3 = parseInt(availablePills[i + 2].textContent);
+                        if (num2 === num1 + 1 && num3 === num1 + 2) {
+                            availablePills[i].classList.add('selected');
+                            availablePills[i + 1].classList.add('selected');
+                            availablePills[i + 2].classList.add('selected');
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        availablePills.slice(0, 3).forEach(p => p.classList.add('selected'));
+                    }
+                } else if (type === 'full') {
+                    let found = false;
+                    for (let i = 0; i <= availablePills.length - 6; i++) {
+                        const start = parseInt(availablePills[i].textContent);
+                        let isConsecutive = true;
+                        for (let j = 1; j < 6; j++) {
+                            if (parseInt(availablePills[i + j].textContent) !== start + j) {
+                                isConsecutive = false;
+                                break;
+                            }
+                        }
+                        if (isConsecutive) {
+                            for (let j = 0; j < 6; j++) {
+                                availablePills[i + j].classList.add('selected');
+                            }
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        availablePills.slice(0, 6).forEach(p => p.classList.add('selected'));
+                    }
+                }
+            }
+
+            function submitBookingDashboard() {
+                // Check if booking is closed
+                if (window._bookingClosed) {
+                    alert('Booking is currently closed.');
+                    return;
+                }
+
+                const nameInput = document.getElementById('bookingPlayerName');
+                const name = nameInput ? nameInput.value.trim() : '';
+
+                if (!name) {
+                    alert('Please enter your name');
+                    if (nameInput) nameInput.focus();
+                    return;
+                }
+
+                const selectedPills = document.querySelectorAll('.booking-ticket-pill.selected');
+                if (selectedPills.length === 0) {
+                    alert('Please select at least one ticket to book!');
+                    return;
+                }
+
+                const selectedNumbers = Array.from(selectedPills).map(p => p.textContent).join(', ');
+                const ticketNumbers = selectedNumbers;
+
+                // Construct WhatsApp message (matching ticket-controller2.js format)
+                const message = `Hey! i am '${name}' and i want to book this tickets '${ticketNumbers}' for your upcoming tambola game.`;
+                const encodedMessage = encodeURIComponent(message);
+
+                // Get admin contact number from Firebase listener (same as game-controller.js)
+                const adminNumber = (window.GameController && window.GameController.getAdminContactNumber)
+                    ? window.GameController.getAdminContactNumber()
+                    : (window.adminContactNumber || '');
+
+                if (adminNumber) {
+                    const whatsappUrl = `whatsapp://send?phone=${adminNumber}&text=${encodedMessage}`;
+                    window.open(whatsappUrl, '_blank');
+
+                    // Clean up
+                    clearBookingSelections();
+                    if (nameInput) nameInput.value = '';
+                    closeBookingDashboardModal();
+                } else {
+                    alert('Admin contact number is not set yet. Please try again later.');
+                }
+            }
+        </script>
+
+        <!-- Game Grid -->
+        <div class="game-grid">
+            <!-- Left Column: CTA + Number Panel + Booked Tickets -->
+            <div>
+                <!-- Check Available Tickets Button -->
+                <div class="cta-section" id="bookingCTA" style="text-align: center; margin-bottom: 25px; padding: 0; background: transparent; border: none; box-shadow: none;">
+                    <h2 class="cta-title" id="ctaTitle" style="display: none !important;">Ready to Play?</h2>
+                    <p class="cta-text" id="ctaText" style="display: none !important;">Select your lucky ticket and join the game!</p>
+                    <p class="cta-subtitle" id="ctaSubtitle" style="display: none !important;"></p>
+                    <button onclick="openBookingDashboardModal()" class="cta-button" id="ctaButton"
+                        style="cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none; width: 100%; max-width: 950px; margin: 0 auto; padding: 20px 36px; font-size: 1.3rem; background: linear-gradient(135deg, #e91e63 0%, #9c27b0 50%, #00bcd4 100%); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.4); border-radius: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; box-shadow: 0 10px 32px rgba(233, 30, 99, 0.5); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-sizing: border-box;">
+                        <span id="ctaIcon">✨</span> Check Available Tickets
+                    </button>
+                </div>
+
+                <!-- Booking Dashboard Modal (Check Available Tickets) -->
+                <div class="booking-modal-overlay" id="bookingDashboardModal" onclick="closeBookingModalOutside(event)">
+                    <div class="booking-modal-card">
+                        <div class="booking-modal-header">
+                            <h2 class="booking-modal-title">Booking dashboard</h2>
+                            <button class="booking-modal-close" onclick="closeBookingDashboardModal()">&times;</button>
+                        </div>
+                        <div class="booking-modal-body">
+                            <input type="text" id="bookingPlayerName" class="booking-name-input"
+                                placeholder="Your name">
+
+                            <div class="booking-grid-wrapper">
+                                <div class="booking-tickets-grid" id="bookingTicketsGrid">
+                                    <!-- Dynamic ticket pills 1..N -->
+                                </div>
+                            </div>
+
+                            <div class="booking-type-section">
+                                <div class="booking-type-label">Selection Type:</div>
+                                <div class="booking-type-options">
+                                    <button class="booking-type-btn" type="button"
+                                        onclick="selectBookingType('full')">Full Set (6)</button>
+                                    <button class="booking-type-btn" type="button"
+                                        onclick="selectBookingType('half')">Half Set (3)</button>
+                                    <button class="booking-type-btn" type="button"
+                                        onclick="selectBookingType('random')">Random (1)</button>
+                                    <button class="booking-type-btn clear" type="button"
+                                        onclick="clearBookingSelections()">Clear</button>
+                                </div>
+                            </div>
+
+                            <button class="booking-submit-btn" id="bookingSubmitBtn" onclick="submitBookingDashboard()">
+                                BOOK NOW
+                            </button>
+
+                            <div class="booking-stats-container">
+                                <div class="booking-stat-card">
+                                    <div class="booking-stat-label">Ticket booked</div>
+                                    <div class="booking-stat-value" id="bookingStatTicket">0</div>
+                                </div>
+                                <div class="booking-stat-card">
+                                    <div class="booking-stat-label">Haftsheet booked</div>
+                                    <div class="booking-stat-value" id="bookingStatHalf">0</div>
+                                </div>
+                                <div class="booking-stat-card">
+                                    <div class="booking-stat-label">Fullsheet booked</div>
+                                    <div class="booking-stat-value" id="bookingStatFull">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Number Display (Wheel or Panel based on displayMode) -->
+                <div class="number-panel" id="numberDisplayPanel" style="display: none;">
+                    <!-- 1. The new clickable toggle header -->
+                    <div class="number-panel-toggle" id="numberPanelToggle" onclick="toggleNumberPanel()">
+                        <span id="numberPanelToggleText">▶ Open Number Panel</span>
+                    </div>
+
+                    <!-- 2. The collapsible wrapper -->
+                    <div class="number-panel-body collapsed" id="numberPanelBody">
+                        <!-- Panel Title - changes based on mode -->
+                        <!-- Display Title -->
+                        <h2 id="displayModeTitle"
+                            style="font-family: var(--font-body); font-size: var(--font-size-2xl); margin-bottom: var(--spacing-md); color: white; text-shadow: 0 0 10px rgba(255,255,255,0.3); letter-spacing: 1px;">
+                            Number Panel
+                        </h2>
+
+                        <!-- PANEL MODE (1-90 Grid) - Always Active -->
+                        <div class="number-grid-panel active" id="panelModeWrapper" style="display: block;">
+                            <!-- Current Number Display -->
+                            <div class="number-grid-current">
+                                <div class="number-grid-current-label">Last Called</div>
+                                <div class="number-grid-current-number" id="panelCurrentNumber">-</div>
+                            </div>
+
+                            <!-- 1-90 Grid -->
+                            <div class="number-grid-wrapper" id="numberGridWrapper">
+                                <!-- Generated by JS: 90 cells -->
+                            </div>
+                        </div>
+
+                        <!-- Last Called Numbers Display (shared between both modes) -->
+                        <div class="last-called-section" id="lastCalledSection">
+                            <h3 class="last-called-title">Last Called Numbers</h3>
+                            <div class="last-called-container" id="lastCalledNumbers">
+                                <!-- Dynamically populated by JavaScript -->
+                                <div class="last-called-empty">No numbers called yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booked Tickets Panel -->
+                <div class="ticket-section game-tickets-panel" style="margin-top: var(--spacing-xl);">
+                    <h3
+                        style="font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; color: #ff1744; text-align: center; text-transform: uppercase; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 12px rgba(255, 23, 68, 0.5); margin-bottom: 16px;">
+                        TICKET FOR COMING GAME
+                    </h3>
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <div class="search-bar-wrapper" style="margin-bottom: 10px;">
+                            <input type="tel" id="ticketSearchInput" inputmode="numeric" pattern="[0-9]*"
+                                placeholder="Global Search: Type a Number (e.g. 5)...">
+                            <button class="search-icon-btn" id="ticketSearchBtn" aria-label="Search tickets">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="pinned-tickets-badge" id="pinnedTicketsBadge" style="display: none;">
+                            <span class="pinned-label">📌 Pinned: <span class="pinned-count">0</span> tickets</span>
+                            <button class="clear-all-btn" onclick="GameController.clearAllPinned()">✕ Clear All</button>
+                        </div>
+                    </div>
+                    <div class="booked-tickets-grid" id="bookedTicketsGrid">
+                        <!-- Dynamic booked tickets will be displayed here -->
+                    </div>
+                </div>
+
+                <!-- Winners Panel -->
+                <div class="ticket-section winner-section-panel" style="margin-top: var(--spacing-xl);">
+                    <div class="winner-panel-header">
+                        <div class="winner-panel-title-wrapper">
+                            <span class="winner-panel-icon">🏆</span>
+                            <h3 class="winner-panel-title">Game Winners</h3>
+                        </div>
+                        <span class="winner-panel-count-badge" id="winnerPanelCountBadge" style="display: none;">0 Winners</span>
+                    </div>
+
+                    <!-- Search Filter for Winners -->
+                    <div class="winner-search-bar-wrapper">
+                        <input type="text" id="winnerSearchInput" placeholder="Search winners by name or ticket number..." />
+                        <button class="winner-search-clear-btn" id="winnerSearchClearBtn" style="display: none;" onclick="document.getElementById('winnerSearchInput').value = ''; document.getElementById('winnerSearchInput').dispatchEvent(new Event('input'));">
+                            ✕
+                        </button>
+                    </div>
+
+                    <ul class="winner-list" id="winnerList">
+                        <li class="no-winners-placeholder">
+                            <div class="no-winners-icon">🎉</div>
+                            <div class="no-winners-text">Waiting for the first winner...</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Current Number Popup -->
+    <div class="floating-number-popup hidden" id="floatingNumberPopup">
+        <span class="floating-number-value" id="floatingNumberValue">-</span>
+    </div>
+
+    <!-- Winner Notification Modal (Auto-closing) -->
+    <div class="winner-modal-overlay hidden" id="winnerModal">
+        <div class="winner-modal-content">
+            <h2
+                style="font-family: var(--font-heading); color: var(--theme-accent); font-size: 2.2rem; margin-bottom: var(--spacing-sm); text-shadow: 0 0 10px var(--theme-accent-glow);">
+                🎉 NEW WINNER! 🎉
+            </h2>
+            <div id="winnerModalContent" style="color: white; font-size: 1.1rem; padding: 10px;">
+                <!-- Dynamic Content -->
+            </div>
+            <div style="margin-top: 15px; font-size: 0.8rem; color: #aaa;">
+                <div class="loading-bar-container"
+                    style="width: 100%; height: 3px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                    <div class="loading-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* ===== REDESIGNED PHOENIX WINNER COUNT BADGE ===== */
+        .winner-count-badge {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9998;
+            background: rgba(18, 5, 10, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 150, 0, 0.5);
+            border-radius: 40px;
+            padding: 5px 6px 5px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(255, 100, 0, 0.25);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+            user-select: none;
+        }
+
+        .winner-count-badge:hover {
+            transform: translateY(-2px) scale(1.03);
+            border-color: #ffaa00;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 120, 0, 0.45);
+        }
+
+        .winner-icon-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .winner-trophy-svg {
+            width: 18px;
+            height: 18px;
+            fill: #ffaa00;
+            filter: drop-shadow(0 0 6px rgba(255, 170, 0, 0.8));
+        }
+
+        .winner-count-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .winner-count-pill {
+            background: linear-gradient(135deg, #ff9900 0%, #ff2a00 100%);
+            border-radius: 30px;
+            padding: 4px 14px;
+            box-shadow: 0 2px 10px rgba(255, 42, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .winner-count-number {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 400px) {
+            .winner-count-badge {
+                top: 14px;
+                left: 14px;
+                padding: 4px 5px 4px 12px;
+                gap: 8px;
+            }
+
+            .winner-trophy-svg {
+                width: 15px;
+                height: 15px;
+            }
+
+            .winner-count-label {
+                font-size: 0.72rem;
+                letter-spacing: 1px;
+            }
+
+            .winner-count-pill {
+                padding: 3px 10px;
+            }
+
+            .winner-count-number {
+                font-size: 0.82rem;
+            }
+        }
+
+        .winner-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+            display: flex !important;
+            /* Force flex display when visible */
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .winner-modal-overlay.hidden {
+            display: none !important;
+        }
+
+        .winner-modal-content {
+            border: 2px solid var(--theme-accent);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 0 50px var(--theme-accent-glow);
+            background: var(--theme-panel-bg);
+            backdrop-filter: blur(20px);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .loading-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--theme-accent);
+            animation: loading 5s linear forwards;
+        }
+
+        @keyframes loading {
+            from {
+                width: 100%;
+            }
+
+            to {
+                width: 0%;
+            }
+        }
+    </style>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Laponlo. All rights reserved.</p>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <!-- Firebase SDK (Defer to unblock parser) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js" defer></script>
+
+    <!-- Application Scripts (Deferred) -->
+    <script src="scripts/firebase-config.js" defer></script>
+    <script src="scripts/main.js" defer></script>
+    <script src="scripts/winner-engine.js" defer></script>
+    <script src="scripts/game-data.js" defer></script>
+    <script src="scripts/audio-manager.js" defer></script>
+    <script src="scripts/game-controller.js" defer></script>
+    <script src="scripts/auto-caller.js" defer></script>
+    <script src="scripts/game-init.js" defer></script>
+
+    <!-- Ticket View Modal -->
+    <div id="ticketViewModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px; padding: 25px;">
+            <button class="close-btn" onclick="GameController.closeTicketViewModal()">&times;</button>
+            <div id="ticketViewContent">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+    <!-- Announcement Modal -->
+    <div id="announcementModal" class="announcement-modal">
+        <div class="announcement-content">
+            <h2 class="announcement-title">‼️ ANNOUNCEMENT ‼️</h2>
+            <p class="announcement-text">
+                This website is powered by <a href="https://laponlo.com/" target="_blank" rel="noopener noreferrer" style="color: var(--theme-accent, #00ffc6); text-decoration: underline; font-weight: 800;">Laponlo.com</a> and certified by <strong>Laponlo
+                    Technologies</strong>, ensuring that the platform operates on a secure, verified, and technically
+                reliable system. You can verify the platform's certification by <a href="#"
+                    style="color: var(--theme-accent, #00ffc6); text-decoration: underline;">clicking here</a>.<br><br>
+                Please note that <a href="https://laponlo.com/" target="_blank" rel="noopener noreferrer" style="color: var(--theme-accent, #00ffc6); text-decoration: underline; font-weight: 800;">Laponlo.com</a> is the technology provider only and is not the owner, organizer, or
+                operator of this Tambola event. The event is solely managed by the respective organizer. If you
+                experience any technical issues with the platform, you can report them to us.<br><br>
+                Good luck and enjoy your game!
+            </p>
+            <button class="announcement-btn" onclick="closeAnnouncement()">I Accept</button>
+        </div>
+    </div>
+
+    <style>
+        .announcement-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            /* Higher than other modals */
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .announcement-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .announcement-content {
+            background: var(--theme-panel-bg);
+            border: 2px solid var(--theme-accent);
+            border-radius: var(--radius-xl, 16px);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 40px var(--theme-accent-glow);
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .announcement-modal.active .announcement-content {
+            transform: scale(1);
+        }
+
+        .announcement-title {
+            color: var(--theme-accent-secondary);
+            font-family: var(--font-heading, sans-serif);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            font-weight: 800;
+        }
+
+        .announcement-text {
+            color: var(--theme-text-primary);
+            font-family: var(--font-body, sans-serif);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .announcement-btn {
+            background: var(--theme-button-bg);
+            color: var(--theme-button-text);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--theme-accent-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .announcement-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--theme-accent-glow);
+        }
+    </style>
+
+    <script>
+        function closeAnnouncement() {
+            document.getElementById('announcementModal').classList.remove('active');
+        }
+
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                document.getElementById('announcementModal').classList.add('active');
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>

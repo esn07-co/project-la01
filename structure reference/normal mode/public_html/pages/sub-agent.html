@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sub-Agent portal for Laponlo Tambola game">
+    <title>Sub-Agent Portal - Laponlo</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo-icon.png">
+    <link rel="stylesheet" href="../styles/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ========== SUB-AGENT PREMIUM THEME ========== */
+        :root {
+            /* Palette: Deep Space Obsidian */
+            --sa-bg-dark: #0f172a;
+            --sa-card-bg: rgba(15, 23, 42, 0.94);
+            /* High opacity to block background */
+            --sa-accent-cyan: #06b6d4;
+            --sa-accent-pink: #ec4899;
+            --sa-accent-gold: #fbbf24;
+            --sa-text-main: #f8fafc;
+            --sa-text-muted: #94a3b8;
+            --sa-border: 1px solid rgba(148, 163, 184, 0.15);
+            --sa-border-glow: 1px solid rgba(6, 182, 212, 0.5);
+            --sa-shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.7);
+            --sa-shadow-glow: 0 0 20px rgba(6, 182, 212, 0.15);
+        }
+
+        /* ========== BASE LAYOUT ========== */
+        .sub-agent-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* ========== LOGIN MODAL (High Contrast) ========== */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .login-modal.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: var(--sa-card-bg);
+            border: 1px solid var(--sa-accent-cyan);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 0 50px rgba(6, 182, 212, 0.2), var(--sa-shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--sa-accent-cyan), var(--sa-accent-pink));
+        }
+
+        .login-box h2 {
+            text-align: center;
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 2rem;
+            color: var(--sa-text-main);
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+
+        /* ========== DASHBOARD HEADER ========== */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .dashboard-header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .dashboard-header .welcome-text {
+            color: var(--sa-text-muted);
+            font-size: 1.1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .dashboard-header .sub-agent-id {
+            display: inline-block;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-size: 0.9rem;
+            color: var(--sa-accent-cyan);
+            margin-top: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* ========== DASHBOARD CARDS ========== */
+        .dashboard-card {
+            background: var(--sa-card-bg);
+            backdrop-filter: blur(20px);
+            border: var(--sa-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--sa-shadow-card);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8);
+        }
+
+        .dashboard-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--sa-text-main);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        /* ========== FORMS & INPUTS ========== */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--sa-text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 4px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            background: rgba(0, 0, 0, 0.6);
+            border-color: var(--sa-accent-cyan);
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.1);
+        }
+
+        /* ========== STAT BOXES ========== */
+        .stat-box {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .stat-box .label {
+            font-size: 0.75rem;
+            color: var(--sa-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sa-accent-cyan), #0891b2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ========== GAME LINK CARD ========== */
+        .game-link-card {
+            padding: 1.5rem !important;
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.2), rgba(15, 23, 42, 0.9)) !important;
+            border: 1px solid var(--sa-accent-cyan) !important;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.15) !important;
+        }
+
+        /* ========== MODERN TICKET GRID ========== */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            /* Replaces solid grid lines with spacing */
+            background: transparent;
+            border: none;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 4px !important;
+        }
+
+        /* Premium Scrollbar */
+        .ticket-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .ticket-grid::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .ticket-grid::-webkit-scrollbar-thumb {
+            background: var(--sa-accent-cyan);
+            border-radius: 10px;
+        }
+
+        .ticket-btn {
+            position: relative;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            /* Soft modern radius */
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            /* Solid White */
+            color: #000000;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .ticket-btn:hover {
+            background: #f1f5f9;
+            /* Light Gray */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+            z-index: 10;
+        }
+
+        .ticket-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Selected State */
+        .ticket-btn.selected {
+            background: linear-gradient(135deg, var(--sa-accent-cyan), #0891b2) !important;
+            color: #000 !important;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            font-weight: 800;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+            transform: scale(1.05);
+            z-index: 5;
+        }
+
+        /* Booked State */
+        /* Booked State (Yellow) */
+        .ticket-btn.booked {
+            background: #FFD21C !important;
+            color: #000000 !important;
+            border-color: #FFD21C;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 1;
+        }
+
+        .ticket-btn.booked::before {
+            display: none;
+        }
+
+        /* ========== UTILS ========== */
+        .responsive-grid {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .responsive-grid>* {
+            flex: 1;
+        }
+
+        /* Carousel */
+        .carousel-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+            overflow: hidden;
+            min-height: 150px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.3s ease-out;
+        }
+
+        .carousel-slide {
+            flex-shrink: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .responsive-grid {
+                flex-direction: column;
+            }
+
+            .ticket-grid {
+                grid-template-columns: repeat(6, 1fr) !important;
+                gap: 5px !important;
+            }
+
+            .ticket-btn {
+                font-size: 0.8rem !important;
+                border-radius: 6px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .sub-agent-container {
+                padding: 1rem;
+            }
+        }
+
+        body {
+            background-color: #050505;
+            background-image: url('../assets/backgroundimage.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <h2>🔐 Sub-Agent Login</h2>
+            <div class="login-error" id="loginError"></div>
+            <div class="form-group">
+                <label>Username:</label>
+                <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password"
+                    autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary"
+                style="width: 100%; margin-top: var(--spacing-md); background: linear-gradient(135deg, var(--color-accent-teal), #00b894);"
+                onclick="handleLogin()">
+                Login
+            </button>
+            <p
+                style="text-align: center; margin-top: var(--spacing-lg); font-size: var(--font-size-sm); color: var(--color-text-muted);">
+                Contact your agent if you don't have credentials
+            </p>
+        </div>
+    </div>
+
+    <!-- Navigation Removed -->
+
+    <!-- Main Content -->
+    <main id="subAgentContent" style="display: none; padding-top: 80px;">
+        <section class="page-section" style="min-height: auto; padding: var(--spacing-lg) 0;">
+            <div class="sub-agent-container">
+                <!-- Dashboard Header -->
+                <div class="dashboard-header">
+                    <h1>Sub-Agent Dashboard</h1>
+                    <p class="welcome-text">Welcome, <span id="displayName">Sub-Agent</span></p>
+                    <span class="sub-agent-id" id="subAgentIdBadge">SA-000</span>
+                    <div style="margin-top: var(--spacing-md); display: flex; justify-content: center; gap: 10px;">
+                        <button class="btn btn-secondary btn-small" onclick="handleLogout()">
+                            Logout
+                        </button>
+                        <a href="poster-design.html" class="btn btn-primary btn-small" style="text-decoration: none;">
+                            🎨 Poster Designer
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Game Link Section -->
+                <div class="dashboard-card game-link-card">
+                    <div class="game-link-container">
+                        <span class="game-label">GAME</span>
+                        <div class="link-input-wrapper">
+                            <input type="text" value="https://casinotambola.org/index.html" readonly
+                                class="game-link-input" id="gameLinkInput">
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-copy" onclick="copyGameLink()">COPY LINK</button>
+                            <button class="btn btn-share" onclick="shareGameLink()">SHARE LINK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Game & Ticket Info -->
+                <div class="dashboard-card" id="gameInfoCard">
+                    <h3>🎮 Active Game Info</h3>
+                    <div class="responsive-grid">
+                        <div class="stat-box">
+                            <div class="label">Game ID</div>
+                            <div class="value" style="color: var(--color-accent-teal);" id="activeGameIdDisplay">--
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Available Tickets</div>
+                            <div class="value" style="color: var(--color-accent-yellow);" id="activeGameAvailableCount">
+                                0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket Booking Form (Premium UI) -->
+                <div class="dashboard-card">
+                    <h3>🎫 Book Ticket for Player</h3>
+
+                    <!-- Ticket Selection & Booking Panel (Premium UI) -->
+                    <div id="subAgentBookingPanel" class="selection-panel"
+                        style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 1.5rem;">
+
+                        <!-- Agent Selection (Sub-Agent Specific) -->
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label>Select Agent (You)</label>
+                            <select id="bookingAgentSelect">
+                                <option value="">Loading agents...</option>
+                            </select>
+                            <small style="color: var(--color-text-muted); display: block; margin-top: 4px;">Select your
+                                name
+                                to track commission</small>
+                        </div>
+
+                        <!-- Header & Controls -->
+                        <div class="selection-header"
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div class="selection-title"
+                                style="color: var(--color-accent-teal); font-weight: bold; font-size: 1.1em;">
+                                🎫 Selected: <span class="selection-count" id="subAgentSelectionCount"
+                                    style="background: var(--color-accent-teal); color: black; padding: 2px 8px; border-radius: 12px; font-size: 0.9em;">0</span>
+                            </div>
+                            <div class="carousel-nav" style="display: flex; gap: 8px;">
+                                <button class="carousel-btn" onclick="SubAgentController.prevSlide()"
+                                    style="min-width: 32px; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.1); color: white; cursor: pointer;">&lt;</button>
+                                <button class="carousel-btn" onclick="SubAgentController.nextSlide()"
+                                    style="min-width: 32px; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.1); color: white; cursor: pointer;">&gt;</button>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Carousel -->
+                        <div class="carousel-wrapper"
+                            style="overflow: hidden; margin-bottom: 15px; position: relative; min-height: 150px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                            <div class="carousel-track" id="subAgentCarouselTrack"
+                                style="display: flex; transition: transform 0.3s ease;">
+                                <!-- Slides injected by JS -->
+                                <div
+                                    style="width: 100%; text-align: center; padding: 30px; color: var(--color-text-muted); font-style: italic;">
+                                    Tap tickets below to select
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="carousel-dots" id="subAgentCarouselDots"
+                            style="display: flex; justify-content: center; gap: 6px; margin-bottom: 15px;"></div>
+
+                        <!-- Summary & Booking Form -->
+                        <div id="subAgentTicketSummary"
+                            style="margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; font-size: 0.9em;">
+                            <!-- Summary injected by JS -->
+                            <span style="color: var(--color-text-muted);">Selection summary...</span>
+                        </div>
+
+                        <div class="booking-form" style="margin-top: 10px;">
+                            <label
+                                style="display: block; margin-bottom: 5px; color: var(--color-text-secondary); font-size: 0.9em;">Player
+                                Name</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="agentBookingNameInput" placeholder="Enter player name"
+                                    style="flex: 1; padding: 10px; border-radius: 6px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white;">
+                                <button class="btn btn-primary" onclick="SubAgentController.bookTicket()"
+                                    style="width: auto; min-width: 100px; padding: 0 20px;">
+                                    Book
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div style="margin: 20px 0 10px;">
+                        <input type="text" id="agentSearchTicketInput" placeholder="🔍 Search ticket number..."
+                            style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; text-align: center;">
+                    </div>
+
+                    <!-- Ticket Grid -->
+                    <div id="subAgentTicketSelectionGrid" class="ticket-grid"
+                        style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Booked Tickets Panel (New Feature) -->
+                <div class="dashboard-card" id="bookedTicketsCard">
+                    <h3>📋 Booked Tickets Log</h3>
+
+                    <div class="table-container"
+                        style="overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05);">
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 0; min-width: 500px;">
+                            <thead>
+                                <tr style="background: rgba(255,255,255,0.05);">
+                                    <th
+                                        style="padding: 12px 16px; text-align: left; color: var(--sa-text-muted); font-weight: 600; font-size: 0.9em; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        Ticket</th>
+                                    <th
+                                        style="padding: 12px 16px; text-align: left; color: var(--sa-text-muted); font-weight: 600; font-size: 0.9em; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        Booked By</th>
+                                    <th
+                                        style="padding: 12px 16px; text-align: left; color: var(--sa-text-muted); font-weight: 600; font-size: 0.9em; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        Player Name</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subAgentBookedTicketsValues">
+                                <!-- Populated by JS -->
+                                <tr>
+                                    <td colspan="3"
+                                        style="padding: 24px; text-align: center; color: var(--sa-text-muted);">
+                                        Loading tickets...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+
+
+                <!-- Account Info -->
+                <div class="dashboard-card">
+                    <h3>ℹ️ Account Info</h3>
+                    <div class="responsive-grid">
+                        <div class="stat-box" style="text-align: left;">
+                            <div class="label">Username</div>
+                            <div style="font-size: var(--font-size-lg); font-weight: 600; color: var(--color-text-primary);"
+                                id="accountUsername">-</div>
+                        </div>
+                        <div class="stat-box" style="text-align: left;">
+                            <div class="label">Sub-Agent ID</div>
+                            <div style="font-size: var(--font-size-lg); font-weight: 600; color: var(--color-accent-teal);"
+                                id="accountId">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Laponlo. All rights reserved.</p>
+    </footer>
+
+    <script src="../scripts/main.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="../scripts/firebase-config.js"></script>
+    <script src="../scripts/game-data.js"></script>
+
+    <script src="../scripts/sub-agent-controller.js"></script>
+    <script>
+        // Initialize sub-agent page
+        SubAgentController.init();
+
+        // Global wrapper functions
+        function handleLogin() {
+            SubAgentController.handleLogin();
+        }
+
+        function handleLogout() {
+            SubAgentController.handleLogout();
+        }
+
+        function subAgentBookTicket() {
+            SubAgentController.bookTicket();
+        }
+
+        function subAgentGenerateTickets() {
+            SubAgentController.generateTickets();
+        }
+
+        // Allow Enter key to submit login
+        document.getElementById('loginPassword').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+
+        document.getElementById('loginUsername').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginPassword').focus();
+            }
+        });
+
+        // Game Link Functions
+        function copyGameLink() {
+            var copyText = document.getElementById("gameLinkInput");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // For mobile devices
+
+            navigator.clipboard.writeText(copyText.value).then(function () {
+                const btn = document.querySelector('.btn-copy');
+                const originalText = btn.innerText;
+                btn.innerText = "COPIED!";
+                btn.style.background = "linear-gradient(135deg, #00cec9, #81ecec)";
+
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = ""; // Revert to CSS default
+                }, 2000);
+            }).catch(function (err) {
+                console.error('Async: Could not copy text: ', err);
+                // Fallback
+                document.execCommand('copy');
+            });
+        }
+
+        function shareGameLink() {
+            const link = document.getElementById("gameLinkInput").value;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Laponlo Tambola Game',
+                    text: 'Join the game and play Tambola!',
+                    url: link,
+                })
+                    .catch((error) => console.log('Error sharing', error));
+            } else {
+                copyGameLink();
+                // Optional: Alert fallback if needed, but copy feedback is effectively the fallback UI
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your own custom poster">
+    <title>Poster Design - Laponlo</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo-icon.png">
+    <link rel="stylesheet" href="../styles/style.css">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --glass-bg-premium: rgba(20, 10, 40, 0.75);
+            --glass-border-premium: 1px solid rgba(255, 255, 255, 0.15);
+            --glass-shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --neon-teal: #00ffc6;
+            --neon-yellow: #FFD21C;
+            --neon-pink: #ff4cf0;
+            --input-bg: rgba(0, 0, 0, 0.4);
+            --input-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: radial-gradient(circle at center, #7b2cbf 0%, #3c096c 60%, #10002b 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .design-main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+            padding-top: 120px;
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* ----- Controls Panel (Left) ----- */
+        .controls-panel {
+            background: var(--glass-bg-premium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: var(--glass-border-premium);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--glass-shadow-premium);
+            max-height: 85vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--neon-teal) rgba(0, 0, 0, 0.3);
+        }
+
+        .controls-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .controls-panel::-webkit-scrollbar-thumb {
+            background: var(--neon-teal);
+            border-radius: 3px;
+        }
+
+        .panel-header {
+            color: var(--neon-teal);
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 198, 0.3);
+        }
+
+        .form-section-title {
+            color: var(--neon-yellow);
+            font-size: 1.1rem;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255, 210, 28, 0.5), transparent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        /* Modern Inputs */
+        input[type="text"],
+        input[type="number"],
+        select {
+            flex: 1;
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--neon-teal);
+            border-radius: 12px;
+            /* Pill shapeish */
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            background: rgba(0, 0, 0, 0.6);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 76, 240, 0.3);
+        }
+
+        /* Custom Color Picker */
+        .color-picker-wrapper {
+            position: relative;
+            width: 46px;
+            height: 46px;
+            /* Match input height */
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .color-picker-wrapper:hover {
+            transform: scale(1.1);
+        }
+
+        input[type="color"] {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(2);
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+
+        /* Background Switcher */
+        .bg-switcher {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .bg-switcher::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .bg-switcher::-webkit-scrollbar-thumb {
+            background: var(--neon-teal);
+            border-radius: 2px;
+        }
+
+        .bg-option {
+            border: 2px solid transparent;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+            position: relative;
+        }
+
+        .bg-option.active {
+            border-color: var(--neon-yellow);
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 210, 28, 0.4);
+        }
+
+        .bg-option img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .bg-option-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-size: 10px;
+            text-align: center;
+            padding: 4px;
+        }
+
+        /* Buttons */
+        .btn-premium {
+            background: linear-gradient(45deg, var(--neon-teal), #00cc9e);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            width: 100%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 255, 198, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-premium:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 255, 198, 0.6);
+        }
+
+        .btn-secondary-glow {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-secondary-glow:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: white;
+        }
+
+        /* Prize Row Inputs */
+        .prize-input-row {
+            display: grid;
+            grid-template-columns: 1fr 80px 40px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .remove-btn {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            height: 40px;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: #ff4444;
+            color: white;
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.4);
+        }
+
+        .add-prize-btn {
+            background: transparent;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .add-prize-btn:hover {
+            border-color: var(--neon-yellow);
+            color: var(--neon-yellow);
+            background: rgba(255, 210, 28, 0.05);
+        }
+
+        /* ----- Preview Panel (Right) ----- */
+        .preview-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: sticky;
+            top: 120px;
+        }
+
+        .poster-wrapper {
+            position: relative;
+            padding: 20px;
+            border-radius: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .poster-glow-backdrop {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            height: 90%;
+            background: var(--neon-pink);
+            filter: blur(80px);
+            opacity: 0.3;
+            z-index: 0;
+            border-radius: 50%;
+            animation: breathe 5s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        .poster-canvas {
+            position: relative;
+            width: 100%;
+            /* min-width: 400px; Removed for mobile responsiveness */
+            max-width: 550px;
+            aspect-ratio: 9/16;
+            background-image: url('../assets/posterimages/poster-bg-red.png');
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            container-type: inline-size;
+            z-index: 1;
+            margin: 0 auto;
+        }
+
+        /* Poster Internal Elements (Responsive using cqw) */
+        .poster-header {
+            position: absolute;
+            top: 10%;
+            width: 100%;
+            text-align: center;
+        }
+
+        .poster-title {
+            font-size: 7.2cqw;
+            font-weight: 900;
+            text-transform: uppercase;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            margin-bottom: 1cqw;
+            line-height: 1.1;
+        }
+
+        .poster-subtitle {
+            display: inline-block;
+            background: #ff0000;
+            color: white;
+            padding: 1cqw 4cqw;
+            font-size: 4.8cqw;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5);
+            transform: rotate(-2deg);
+        }
+
+        .poster-date {
+            margin-top: 3cqw;
+            font-size: 3.5cqw;
+            border-top: 2px solid rgba(255, 255, 255, 0.8);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.8);
+            display: inline-block;
+            padding: 1.5cqw 4cqw;
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .poster-price {
+            position: absolute;
+            top: 28%;
+            width: 100%;
+            text-align: center;
+        }
+
+        .price-badge {
+            background: white;
+            color: #800000;
+            padding: 2.5cqw 6cqw;
+            border-radius: 8px;
+            display: inline-block;
+            transform: rotate(2deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .price-label {
+            font-size: 2.5cqw;
+            font-weight: bold;
+            display: block;
+            color: #333;
+            letter-spacing: 1px;
+        }
+
+        .price-amount {
+            font-size: 8cqw;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .poster-prizes {
+            position: absolute;
+            top: 42%;
+            width: 80%;
+            left: 10%;
+            font-size: 4cqw;
+        }
+
+        .prize-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2cqw;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 1cqw;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .prize-name {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .prize-amount-text {
+            font-weight: 900;
+            color: #ffd700;
+        }
+
+        .poster-footer {
+            position: absolute;
+            bottom: 2%;
+            width: 100%;
+            text-align: center;
+            font-size: 2.8cqw;
+        }
+
+        .ticket-limit {
+            font-size: 5cqw;
+            font-weight: bold;
+            margin-bottom: 3cqw;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .contact-info {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 2.5cqw;
+            margin: 0 10cqw;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            font-weight: bold;
+        }
+
+        @media (max-width: 1100px) {
+            .design-main-container {
+                grid-template-columns: 1fr;
+                padding-top: 40px;
+            }
+
+            .controls-panel {
+                max-height: none;
+            }
+
+            .preview-panel {
+                position: static;
+                margin-top: 40px;
+                margin-bottom: 40px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .design-main-container {
+                padding: 15px;
+                padding-top: 20px;
+                /* Much smaller top padding for mobile */
+            }
+
+            .controls-panel {
+                padding: 20px;
+            }
+
+            .panel-header {
+                font-size: 1.2rem;
+            }
+
+            /* Stack input groups on very small screens if needed, 
+               but flex gap usually handles it. 
+            */
+
+            .poster-wrapper {
+                padding: 10px;
+                /* Reduce padding around poster */
+            }
+        }
+
+        /* Fixed Burger Menu */
+        #burgerMenu {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 2000;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Removed -->
+
+    <!-- Main Content -->
+    <main class="design-main-container">
+
+        <!-- Left Panel: Controls -->
+        <div class="controls-panel">
+            <h2 class="panel-header">Poster Designer</h2>
+
+            <!-- Background Switcher -->
+            <div class="bg-switcher">
+                <div class="bg-option active" onclick="changeBackground('poster-bg-red.png', this)">
+                    <img src="../assets/posterimages/poster-bg-red.png" alt="Red Theme">
+                    <div class="bg-option-label">RED INFERNO</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster-bg.png', this)">
+                    <img src="../assets/posterimages/poster-bg.png" alt="Blue Theme">
+                    <div class="bg-option-label">BLUE FROST</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (1).png', this)">
+                    <img src="../assets/posterimages/poster (1).png" alt="Theme 1">
+                    <div class="bg-option-label">THEME 1</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (2).png', this)">
+                    <img src="../assets/posterimages/poster (2).png" alt="Theme 2">
+                    <div class="bg-option-label">THEME 2</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (3).png', this)">
+                    <img src="../assets/posterimages/poster (3).png" alt="Theme 3">
+                    <div class="bg-option-label">THEME 3</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (4).png', this)">
+                    <img src="../assets/posterimages/poster (4).png" alt="Theme 4">
+                    <div class="bg-option-label">THEME 4</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (5).png', this)">
+                    <img src="../assets/posterimages/poster (5).png" alt="Theme 5">
+                    <div class="bg-option-label">THEME 5</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (6).png', this)">
+                    <img src="../assets/posterimages/poster (6).png" alt="Theme 6">
+                    <div class="bg-option-label">THEME 6</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (7).png', this)">
+                    <img src="../assets/posterimages/poster (7).png" alt="Theme 7">
+                    <div class="bg-option-label">THEME 7</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (8).png', this)">
+                    <img src="../assets/posterimages/poster (8).png" alt="Theme 8">
+                    <div class="bg-option-label">THEME 8</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (9).png', this)">
+                    <img src="../assets/posterimages/poster (9).png" alt="Theme 9">
+                    <div class="bg-option-label">THEME 9</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (10).png', this)">
+                    <img src="../assets/posterimages/poster (10).png" alt="Theme 10">
+                    <div class="bg-option-label">THEME 10</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (11).png', this)">
+                    <img src="../assets/posterimages/poster (11).png" alt="Theme 11">
+                    <div class="bg-option-label">THEME 11</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (12).png', this)">
+                    <img src="../assets/posterimages/poster (12).png" alt="Theme 12">
+                    <div class="bg-option-label">THEME 12</div>
+                </div>
+                <div class="bg-option" onclick="changeBackground('poster (13).png', this)">
+                    <img src="../assets/posterimages/poster (13).png" alt="Theme 13">
+                    <div class="bg-option-label">THEME 13</div>
+                </div>
+            </div>
+
+            <!-- Event Details -->
+            <h3 class="form-section-title">Event Info</h3>
+
+            <div class="form-group">
+                <label>Event Name</label>
+                <div class="input-group">
+                    <input type="text" id="inputTitle" value="TAMBOLA NIGHT" oninput="updatePoster()">
+                    <div class="color-picker-wrapper"><input type="color" id="colorTitle" value="#ffffff"
+                            oninput="updatePoster()"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tagline</label>
+                <div class="input-group">
+                    <input type="text" id="inputSubtitle" value="WIN BIG PRIZE" oninput="updatePoster()">
+                    <div class="color-picker-wrapper"><input type="color" id="colorSubtitle" value="#ffffff"
+                            oninput="updatePoster()"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Date & Time</label>
+                <div class="input-group">
+                    <input type="text" id="inputDate" value="DRAW ON 03-12-2025, 8:00 PM" oninput="updatePoster()">
+                    <div class="color-picker-wrapper"><input type="color" id="colorDate" value="#ffffff"
+                            oninput="updatePoster()"></div>
+                </div>
+            </div>
+
+            <!-- Ticket Details -->
+            <h3 class="form-section-title">Ticket Details</h3>
+
+            <div class="form-group">
+                <label>Ticket Price (₹)</label>
+                <div class="input-group">
+                    <input type="number" id="inputPrice" value="200" oninput="updatePoster()">
+                    <div class="color-picker-wrapper"><input type="color" id="colorPrice" value="#800000"
+                            oninput="updatePoster()"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ticket Limit</label>
+                <div class="input-group">
+                    <input type="number" id="inputLimit" value="100" oninput="updatePoster()">
+                    <div class="color-picker-wrapper"><input type="color" id="colorLimit" value="#ffffff"
+                            oninput="updatePoster()"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Contact Info</label>
+                <div class="input-group">
+                    <input type="text" id="inputContact" value="+91 98765 43210" oninput="updatePoster()">
+                    <div class="color-picker-wrapper"><input type="color" id="colorContact" value="#ffffff"
+                            oninput="updatePoster()"></div>
+                </div>
+            </div>
+
+            <!-- Prizes -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; margin-bottom: 15px;">
+                <h3 class="form-section-title" style="margin: 0;">Prizes</h3>
+                <div style="display: flex; gap: 10px;">
+                    <div title="Prize Name Color" class="color-picker-wrapper"
+                        style="width: 30px; height: 30px; border-radius: 8px;">
+                        <input type="color" id="colorPrizeName" value="#ffffff" oninput="updatePoster()">
+                    </div>
+                    <div title="Prize Amount Color" class="color-picker-wrapper"
+                        style="width: 30px; height: 30px; border-radius: 8px;">
+                        <input type="color" id="colorPrizeAmount" value="#ffd700" oninput="updatePoster()">
+                    </div>
+                </div>
+            </div>
+
+            <div id="prizeListControls">
+                <!-- Dynamic Prize Inputs -->
+            </div>
+
+            <button class="add-prize-btn" onclick="addPrizeInput()">+ Add Another Prize</button>
+
+            <!-- Actions -->
+            <div style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <button class="btn-premium" onclick="downloadPoster()">
+                    <span>Download HD</span> 📥
+                </button>
+
+                <a href="products-design" class="btn-secondary-glow">
+                    ← Back to Products
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Panel: Preview -->
+        <div class="preview-panel">
+            <div class="poster-wrapper">
+                <div class="poster-glow-backdrop"></div>
+
+                <div id="posterCanvas" class="poster-canvas">
+                    <!-- Header -->
+                    <div class="poster-header">
+                        <div id="posterTitle" class="poster-title">TAMBOLA NIGHT</div>
+                        <div id="posterSubtitle" class="poster-subtitle">WIN BIG PRIZE</div>
+                        <div id="posterDate" class="poster-date">DRAW ON 03-12-2025, 8:00 PM</div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="poster-price">
+                        <div class="price-badge">
+                            <span class="price-label">TICKET PRICE</span>
+                            <span class="price-amount">Rs. <span id="posterPrice">200</span>/-</span>
+                        </div>
+                    </div>
+
+                    <!-- Prizes -->
+                    <div id="posterPrizes" class="poster-prizes">
+                        <!-- Dynamic Prizes -->
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="poster-footer">
+                        <div class="ticket-limit" id="limitContainer">Ticket limit: <span id="posterLimit">100</span>
+                        </div>
+                        <p
+                            style="opacity: 0.9; margin-bottom: 10px; font-size: 0.8em; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">
+                            Game will be held automatically by system</p>
+                        <div class="contact-info" id="contactContainer">
+                            <div>📞 <span id="posterContact">+91 98765 43210</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Laponlo. All rights reserved.</p>
+    </footer>
+
+    <!-- Background Game Driver -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="../scripts/firebase-config.js"></script>
+    <script src="../scripts/game-data.js"></script>
+    <script src="../scripts/auto-caller.js"></script>
+
+
+
+    <script src="../scripts/main.js"></script>
+    <script>
+        const defaultPrizes = [
+            { name: 'First Full House', amount: '10,000' },
+            { name: 'Full Sheet', amount: '4,000' },
+            { name: 'Half Sheet', amount: '1,000' },
+            { name: 'Star', amount: '1,000' }
+        ];
+
+        const availablePrizeTypes = [
+            'First Full House', 'Second Full House', 'Third Full House',
+            'Fourth Full House', 'Fifth Full House', 'Full Sheet', 'Half Sheet',
+            'Top Line', 'Middle Line', 'Bottom Line', 'Star',
+            'Early Five', 'Early Seven'
+        ];
+
+        // Explicit sort order for poster display
+        const prizeSortOrder = [
+            'First Full House', 'Second Full House', 'Third Full House',
+            'Fourth Full House', 'Fifth Full House', 'Full Sheet', 'Half Sheet',
+            'Top Line', 'Middle Line', 'Bottom Line', 'Star',
+            'Early Five', 'Early Seven'
+        ];
+
+        let prizes = [...defaultPrizes];
+        let currentBg = 'poster-bg-red';
+
+        function init() {
+            const hasLocalPrizes = syncFromLocalStorage();
+            if (typeof database !== 'undefined') {
+                syncFromFirebase(!hasLocalPrizes);
+            }
+        }
+
+        function syncFromLocalStorage() {
+            let foundPrizes = false;
+            // Check for synced prizes from agent page
+            const savedPrizes = localStorage.getItem('laponlo_game_prizes');
+            if (savedPrizes) {
+                try {
+                    const parsedPrizes = JSON.parse(savedPrizes);
+                    if (Array.isArray(parsedPrizes) && parsedPrizes.length > 0) {
+                        prizes = parsedPrizes;
+                        foundPrizes = true;
+                    }
+                } catch (e) {
+                    console.warn('Failed to parse saved prizes:', e);
+                }
+            }
+
+            // Check for synced game details (Ticket Price, Ticket Count)
+            const savedGameDetails = localStorage.getItem('laponlo_game_details');
+            if (savedGameDetails) {
+                try {
+                    const details = JSON.parse(savedGameDetails);
+                    // Check explicitly for undefined/null to allow 0 or other values
+                    if (details.ticketPrice !== undefined && details.ticketPrice !== null) {
+                        document.getElementById('inputPrice').value = details.ticketPrice;
+                    }
+                    if (details.ticketCount !== undefined && details.ticketCount !== null) {
+                        document.getElementById('inputLimit').value = details.ticketCount;
+                    }
+                    if (details.gameDateString) {
+                        document.getElementById('inputDate').value = details.gameDateString;
+                    }
+                } catch (e) {
+                    console.warn('Failed to parse saved game details:', e);
+                }
+            }
+
+            // Check for synced admin contact
+            const savedContact = localStorage.getItem('laponlo_admin_contact');
+            if (savedContact) {
+                // If the saved contact doesn't start with +, add it for consistency with default format, 
+                // unless it's empty
+                if (savedContact.trim() !== '') {
+                    if (!savedContact.startsWith('+')) {
+                        document.getElementById('inputContact').value = '+' + savedContact;
+                    } else {
+                        document.getElementById('inputContact').value = savedContact;
+                    }
+                }
+            }
+
+            renderPrizeInputs();
+            updatePoster();
+            return foundPrizes;
+        }
+
+        function syncFromFirebase(shouldSyncPrizes = true) {
+            console.log('🔄 Attempting Cloud Sync...');
+
+            // 1. Get Admin Contact
+            database.ref('metadata/adminContactNumber').once('value').then(snapshot => {
+                const contact = snapshot.val();
+                if (contact) {
+                    const el = document.getElementById('inputContact');
+                    // Only overwrite default or empty
+                    if (el.value === '+91 98765 43210' || el.value === '') {
+                        el.value = contact.startsWith('+') ? contact : '+' + contact;
+                        updatePoster();
+                    }
+                }
+            });
+
+            // 2. Get Active Game
+            database.ref('metadata/activeGameId').once('value').then(snapshot => {
+                const gameId = snapshot.val();
+                if (gameId) {
+                    console.log('☁️ Found Active Game:', gameId);
+                    fetchGameDetails(gameId, shouldSyncPrizes);
+                }
+            });
+        }
+
+        function fetchGameDetails(gameId, shouldSyncPrizes) {
+            database.ref(`games/${gameId}`).once('value').then(snapshot => {
+                const gameData = snapshot.val();
+                if (!gameData) return;
+
+                console.log('☁️ Game Data Loaded:', gameData);
+
+                // Sync Price
+                if (gameData.ticketPrice !== undefined) {
+                    document.getElementById('inputPrice').value = gameData.ticketPrice;
+                }
+
+                // Sync Ticket Count
+                if (gameData.ticketCount !== undefined) {
+                    document.getElementById('inputLimit').value = gameData.ticketCount;
+                }
+
+                // Sync Date
+                if (gameData.gameTime) {
+                    const d = new Date(gameData.gameTime);
+                    const day = String(d.getDate()).padStart(2, '0');
+                    const month = String(d.getMonth() + 1).padStart(2, '0');
+                    const year = d.getFullYear();
+                    let hours = d.getHours();
+                    const minutes = String(d.getMinutes()).padStart(2, '0');
+                    const ampm = hours >= 12 ? 'PM' : 'AM';
+                    hours = hours % 12;
+                    hours = hours ? hours : 12;
+                    const formattedDate = `DRAW ON ${day}-${month}-${year}, ${hours}:${minutes} ${ampm}`;
+                    document.getElementById('inputDate').value = formattedDate;
+                }
+
+                // Sync Prizes - Only if localStorage didn't provide any
+                if (shouldSyncPrizes && gameData.selectedPrizes && gameData.prizeAmounts) {
+                    const cloudPrizes = gameData.selectedPrizes.map(p => ({
+                        name: p,
+                        amount: (gameData.prizeAmounts[p] || 0).toLocaleString()
+                    }));
+                    if (cloudPrizes.length > 0) {
+                        prizes = cloudPrizes;
+                        renderPrizeInputs();
+                    }
+                }
+
+                updatePoster();
+            });
+        }
+
+        // --- Background Switcher Logic ---
+        function changeBackground(imageName, element) {
+            currentBg = imageName.split('.')[0];
+            const canvas = document.getElementById('posterCanvas');
+            
+            document.querySelectorAll('.bg-option').forEach(el => el.classList.remove('active'));
+            if (element) {
+                element.classList.add('active');
+            }
+            
+            canvas.style.backgroundImage = `url('../assets/posterimages/${imageName}')`;
+        }
+
+        function renderPrizeInputs() {
+            const container = document.getElementById('prizeListControls');
+            container.innerHTML = '';
+
+            prizes.forEach((prize, index) => {
+                const div = document.createElement('div');
+                div.className = 'prize-input-row';
+
+                let options = availablePrizeTypes.map(type =>
+                    `<option value="${type}" ${type === prize.name ? 'selected' : ''}>${type}</option>`
+                ).join('');
+
+                div.innerHTML = `
+                    <select onchange="updatePrize(${index}, 'name', this.value)">${options}</select>
+                    <input type="text" value="${prize.amount}" placeholder="Amount" oninput="updatePrize(${index}, 'amount', this.value)">
+                    <button class="remove-btn" onclick="removePrize(${index})">×</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addPrizeInput() {
+            prizes.push({ name: 'Top Line', amount: '500' });
+            renderPrizeInputs();
+            updatePoster();
+        }
+
+        function removePrize(index) {
+            prizes.splice(index, 1);
+            renderPrizeInputs();
+            updatePoster();
+        }
+
+        function updatePrize(index, field, value) {
+            prizes[index][field] = value;
+            updatePoster();
+        }
+
+        function updatePoster() {
+            // Text Updates
+            const titleEl = document.getElementById('posterTitle');
+            titleEl.textContent = document.getElementById('inputTitle').value;
+            titleEl.style.color = document.getElementById('colorTitle').value;
+
+            const subtitleEl = document.getElementById('posterSubtitle');
+            subtitleEl.textContent = document.getElementById('inputSubtitle').value;
+            subtitleEl.style.color = document.getElementById('colorSubtitle').value;
+
+            const dateEl = document.getElementById('posterDate');
+            dateEl.textContent = document.getElementById('inputDate').value;
+            dateEl.style.color = document.getElementById('colorDate').value;
+            dateEl.style.borderColor = document.getElementById('colorDate').value;
+
+            const priceEl = document.getElementById('posterPrice');
+            priceEl.textContent = document.getElementById('inputPrice').value;
+            // Price amount color inside the badge
+            const priceColor = document.getElementById('colorPrice').value;
+            priceEl.parentElement.style.color = priceColor;
+
+            const limitEl = document.getElementById('posterLimit');
+            limitEl.textContent = document.getElementById('inputLimit').value;
+            document.getElementById('limitContainer').style.color = document.getElementById('colorLimit').value;
+
+            const contactEl = document.getElementById('posterContact');
+            contactEl.textContent = document.getElementById('inputContact').value;
+            document.getElementById('contactContainer').style.color = document.getElementById('colorContact').value;
+            document.getElementById('contactContainer').style.borderColor = document.getElementById('colorContact').value;
+
+            // Prize List Update - Sort by hierarchy order
+            const sortedPrizes = [...prizes].sort((a, b) => {
+                let indexA = prizeSortOrder.indexOf(a.name);
+                let indexB = prizeSortOrder.indexOf(b.name);
+
+                // Handle unknown prizes (put them at end)
+                if (indexA === -1) indexA = 999;
+                if (indexB === -1) indexB = 999;
+
+                return indexA - indexB;
+            });
+
+            const prizeContainer = document.getElementById('posterPrizes');
+            prizeContainer.innerHTML = sortedPrizes.map(prize => `
+                <div class="prize-row">
+                    <span class="prize-name">${prize.name}</span>
+                    <span class="prize-amount-text">₹${prize.amount}/-</span>
+                </div>
+            `).join('');
+
+            // Apply Prize Colors
+            const prizeNameColor = document.getElementById('colorPrizeName').value;
+            const prizeAmountColor = document.getElementById('colorPrizeAmount').value;
+
+            document.querySelectorAll('.prize-name').forEach(el => {
+                el.style.color = prizeNameColor;
+            });
+
+            document.querySelectorAll('.prize-amount-text').forEach(el => {
+                el.style.color = prizeAmountColor;
+            });
+
+            // === Dynamic Prize Scaling (fit all prizes in poster) ===
+            const prizeCount = sortedPrizes.length;
+            const prizesSection = document.getElementById('posterPrizes');
+            const priceBadgeSection = document.querySelector('.poster-price');
+            const limitLabel = document.getElementById('limitContainer');
+
+            if (prizeCount <= 5) {
+                prizesSection.style.top = '42%';
+                prizesSection.style.fontSize = '4cqw';
+                priceBadgeSection.style.top = '28%';
+                limitLabel.style.fontSize = '5cqw';
+                limitLabel.style.marginBottom = '3cqw';
+            } else if (prizeCount <= 8) {
+                prizesSection.style.top = '40%';
+                prizesSection.style.fontSize = '3.5cqw';
+                priceBadgeSection.style.top = '27%';
+                limitLabel.style.fontSize = '4.5cqw';
+                limitLabel.style.marginBottom = '2cqw';
+            } else if (prizeCount <= 10) {
+                prizesSection.style.top = '38%';
+                prizesSection.style.fontSize = '3.2cqw';
+                priceBadgeSection.style.top = '26%';
+                limitLabel.style.fontSize = '4cqw';
+                limitLabel.style.marginBottom = '1.5cqw';
+            } else {
+                // 11-13 prizes — max density
+                prizesSection.style.top = '36%';
+                prizesSection.style.fontSize = '2.8cqw';
+                priceBadgeSection.style.top = '25%';
+                limitLabel.style.fontSize = '3.5cqw';
+                limitLabel.style.marginBottom = '1cqw';
+            }
+
+            prizesSection.querySelectorAll('.prize-row').forEach(row => {
+                if (prizeCount <= 5) {
+                    row.style.marginBottom = '2cqw';
+                    row.style.paddingBottom = '1cqw';
+                } else if (prizeCount <= 8) {
+                    row.style.marginBottom = '1.5cqw';
+                    row.style.paddingBottom = '0.8cqw';
+                } else if (prizeCount <= 10) {
+                    row.style.marginBottom = '1cqw';
+                    row.style.paddingBottom = '0.5cqw';
+                } else {
+                    row.style.marginBottom = '0.6cqw';
+                    row.style.paddingBottom = '0.3cqw';
+                }
+            });
+        }
+
+        function downloadPoster() {
+            const canvas = document.getElementById('posterCanvas');
+            const btn = document.querySelector('.btn-premium');
+            const originalText = btn.innerHTML;
+
+            btn.innerHTML = 'Generating... ⏳';
+            btn.disabled = true;
+
+            html2canvas(canvas, {
+                scale: 3, // High quality
+                useCORS: true,
+                backgroundColor: null,
+                logging: false
+            }).then(renderedCanvas => {
+                const link = document.createElement('a');
+                link.download = `tambola-poster-${currentBg}.png`;
+                link.href = renderedCanvas.toDataURL('image/png');
+                link.click();
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error(err);
+                alert('Error generating poster');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        // Initialize
+        init();
+
+        // Listen for updates from other tabs (Agent Page)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'laponlo_game_details' ||
+                e.key === 'laponlo_game_prizes' ||
+                e.key === 'laponlo_admin_contact') {
+                console.log('🔄 Synced data changed, updating poster...');
+                init();
+            }
+        });
+    </script>
+</body>
+
+</html>

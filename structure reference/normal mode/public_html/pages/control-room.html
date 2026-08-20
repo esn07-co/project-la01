@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Laponlo Control Room — Agent Lock Management">
+    <title>Control Room — Laponlo</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo-icon.png">
+    <link rel="stylesheet" href="../styles/style.css">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ========== CONTROL ROOM — COMMAND CENTER AESTHETIC ========== */
+        :root {
+            --cr-font-primary: 'Instrument Sans', sans-serif;
+            --cr-font-mono: 'JetBrains Mono', monospace;
+            --cr-red: #ff4444;
+            --cr-green: #00e676;
+            --cr-amber: #ffab00;
+            --cr-surface: rgba(10, 1, 24, 0.7);
+            --cr-surface-elevated: rgba(26, 0, 51, 0.85);
+            --cr-border: rgba(255, 255, 255, 0.06);
+            --cr-border-active: rgba(0, 255, 198, 0.3);
+        }
+
+        body {
+            background: #05000f;
+            background-image:
+                radial-gradient(ellipse at 15% 30%, rgba(168, 85, 247, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 85% 70%, rgba(255, 76, 240, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 255, 198, 0.03) 0%, transparent 70%);
+            font-family: var(--cr-font-primary);
+            min-height: 100vh;
+        }
+
+        /* Scanline overlay for CRT vibe */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.03) 2px,
+                    rgba(0, 0, 0, 0.03) 4px);
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .cr-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* ========== HEADER ========== */
+        .cr-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 32px 24px;
+            position: relative;
+        }
+
+        .cr-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cr-border-active), transparent);
+        }
+
+        .cr-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            background: rgba(0, 255, 198, 0.08);
+            border: 1px solid rgba(0, 255, 198, 0.2);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-accent-teal);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+            font-family: var(--cr-font-mono);
+        }
+
+        .cr-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--color-accent-teal);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .cr-title {
+            font-family: var(--cr-font-primary);
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .cr-subtitle {
+            font-size: 14px;
+            color: var(--color-text-muted);
+            font-weight: 400;
+        }
+
+        /* ========== STATUS BEACON ========== */
+        .cr-status-beacon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 20px 28px;
+            background: var(--cr-surface);
+            border: 1px solid var(--cr-border);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            transition: all 0.4s ease;
+        }
+
+        .cr-status-beacon[data-state="unlocked"] {
+            border-color: rgba(0, 230, 118, 0.2);
+            box-shadow: 0 0 40px rgba(0, 230, 118, 0.05);
+        }
+
+        .cr-status-beacon[data-state="locked"] {
+            border-color: rgba(255, 68, 68, 0.3);
+            box-shadow: 0 0 40px rgba(255, 68, 68, 0.08);
+        }
+
+        .beacon-indicator {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            transition: all 0.4s ease;
+        }
+
+        .beacon-indicator.unlocked {
+            background: rgba(0, 230, 118, 0.1);
+            border: 2px solid rgba(0, 230, 118, 0.3);
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.15);
+        }
+
+        .beacon-indicator.locked {
+            background: rgba(255, 68, 68, 0.1);
+            border: 2px solid rgba(255, 68, 68, 0.3);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.15);
+            animation: lockedPulse 2s infinite;
+        }
+
+        @keyframes lockedPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 68, 68, 0.15);
+            }
+
+            50% {
+                box-shadow: 0 0 35px rgba(255, 68, 68, 0.3);
+            }
+        }
+
+        .beacon-info {
+            flex: 1;
+        }
+
+        .beacon-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--color-text-muted);
+            font-family: var(--cr-font-mono);
+            margin-bottom: 4px;
+        }
+
+        .beacon-state {
+            font-size: 22px;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .beacon-state.unlocked {
+            color: var(--cr-green);
+        }
+
+        .beacon-state.locked {
+            color: var(--cr-red);
+        }
+
+        .beacon-reason {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-top: 2px;
+            font-family: var(--cr-font-mono);
+        }
+
+        /* ========== CARDS ========== */
+        .cr-card {
+            background: var(--cr-surface);
+            border: 1px solid var(--cr-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .cr-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .cr-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--color-text-muted);
+            margin-bottom: 20px;
+            font-family: var(--cr-font-mono);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cr-card-title .icon {
+            font-size: 16px;
+        }
+
+        /* ========== LOCK TOGGLE ========== */
+        .cr-lock-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .cr-action-btn {
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-family: var(--cr-font-primary);
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .cr-action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .cr-btn-lock {
+            background: rgba(255, 68, 68, 0.08);
+            border-color: rgba(255, 68, 68, 0.3);
+            color: var(--cr-red);
+        }
+
+        .cr-btn-lock:hover {
+            background: rgba(255, 68, 68, 0.15);
+            box-shadow: 0 0 25px rgba(255, 68, 68, 0.15);
+        }
+
+        .cr-btn-unlock {
+            background: rgba(0, 230, 118, 0.08);
+            border-color: rgba(0, 230, 118, 0.3);
+            color: var(--cr-green);
+        }
+
+        .cr-btn-unlock:hover {
+            background: rgba(0, 230, 118, 0.15);
+            box-shadow: 0 0 25px rgba(0, 230, 118, 0.15);
+        }
+
+        .cr-action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* ========== TIMER ========== */
+        .cr-timer-display {
+            text-align: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--cr-border);
+        }
+
+        .cr-timer-digits {
+            font-family: var(--cr-font-mono);
+            font-size: clamp(36px, 8vw, 56px);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 4px;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .cr-timer-digits.warning {
+            color: var(--cr-amber);
+            animation: timerWarn 1s infinite;
+        }
+
+        .cr-timer-digits.critical {
+            color: var(--cr-red);
+            animation: timerWarn 0.5s infinite;
+        }
+
+        @keyframes timerWarn {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .cr-timer-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-text-muted);
+            font-family: var(--cr-font-mono);
+        }
+
+        .cr-timer-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cr-preset-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--cr-border);
+            border-radius: 8px;
+            color: var(--color-text-secondary);
+            font-family: var(--cr-font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .cr-preset-btn:hover {
+            background: rgba(0, 255, 198, 0.08);
+            border-color: var(--cr-border-active);
+            color: var(--color-accent-teal);
+        }
+
+        .cr-preset-btn.active {
+            background: rgba(0, 255, 198, 0.12);
+            border-color: var(--color-accent-teal);
+            color: var(--color-accent-teal);
+            box-shadow: 0 0 15px rgba(0, 255, 198, 0.1);
+        }
+
+        .cr-timer-start-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .cr-btn-start-timer {
+            flex: 1;
+            padding: 14px;
+            background: rgba(255, 171, 0, 0.1);
+            border: 2px solid rgba(255, 171, 0, 0.3);
+            border-radius: 10px;
+            color: var(--cr-amber);
+            font-family: var(--cr-font-primary);
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cr-btn-start-timer:hover {
+            background: rgba(255, 171, 0, 0.18);
+            box-shadow: 0 0 20px rgba(255, 171, 0, 0.15);
+        }
+
+        .cr-btn-cancel-timer {
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--cr-border);
+            border-radius: 10px;
+            color: var(--color-text-muted);
+            font-family: var(--cr-font-primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cr-btn-cancel-timer:hover {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: rgba(255, 68, 68, 0.3);
+            color: var(--cr-red);
+        }
+
+        /* Custom time input */
+        .cr-custom-time {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            align-items: center;
+        }
+
+        .cr-custom-time input {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--cr-border);
+            border-radius: 8px;
+            color: #fff;
+            font-family: var(--cr-font-mono);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            color-scheme: dark;
+        }
+
+        .cr-custom-time input:focus {
+            border-color: var(--cr-border-active);
+        }
+
+        .cr-custom-time label {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-family: var(--cr-font-mono);
+            white-space: nowrap;
+        }
+
+        /* ========== QUICK LINKS ========== */
+        .cr-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .cr-link-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--cr-border);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .cr-link-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .cr-link-item .link-icon {
+            font-size: 18px;
+        }
+
+        /* ========== LOG ========== */
+        .cr-log {
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid var(--cr-border);
+        }
+
+        .cr-log-entry {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 12px;
+            font-family: var(--cr-font-mono);
+            color: var(--color-text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .cr-log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .cr-log-time {
+            color: var(--color-text-muted);
+            flex-shrink: 0;
+            opacity: 0.6;
+        }
+
+        .cr-log-msg.lock {
+            color: var(--cr-red);
+        }
+
+        .cr-log-msg.unlock {
+            color: var(--cr-green);
+        }
+
+        .cr-log-msg.timer {
+            color: var(--cr-amber);
+        }
+
+        /* ========== FOOTER ========== */
+        .cr-footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--color-text-muted);
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        /* ========== SECURITY OVERLAY ========== */
+        .security-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .security-box {
+            background: rgba(10, 1, 24, 0.95);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            box-shadow: 0 0 50px rgba(255, 68, 68, 0.1);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .security-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff4444, transparent);
+            animation: scan 2s infinite linear;
+        }
+
+        @keyframes scan {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .security-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(0.95);
+            }
+        }
+
+        .security-title {
+            color: #ff4444;
+            font-family: var(--cr-font-primary);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .security-subtitle {
+            color: var(--color-text-muted);
+            font-size: 13px;
+            font-family: var(--cr-font-mono);
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+
+        .security-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .security-input-group input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--cr-border);
+            color: #fff;
+            padding: 12px;
+            font-family: var(--cr-font-mono);
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .security-input-group input:focus {
+            border-color: #ff4444;
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.2);
+        }
+
+        .security-input-group input.error {
+            border-color: #ff0000;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .security-input-group button {
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid rgba(255, 68, 68, 0.4);
+            color: #ff4444;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-family: var(--cr-font-mono);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .security-input-group button:hover {
+            background: rgba(255, 68, 68, 0.4);
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.3);
+        }
+
+        .security-error {
+            color: #ff0000;
+            font-family: var(--cr-font-mono);
+            font-size: 12px;
+            margin-top: 12px;
+            min-height: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .cr-container {
+                padding: 16px 12px;
+            }
+
+            .cr-lock-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .cr-links {
+                grid-template-columns: 1fr;
+            }
+
+            .cr-status-beacon {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Security Overlay -->
+    <div id="securityOverlay" class="security-overlay">
+        <div class="security-box">
+            <div class="security-icon">🔒</div>
+            <h2 class="security-title">RESTRICTED ACCESS</h2>
+            <p class="security-subtitle">Authorized Personnel Only</p>
+
+            <div class="security-input-group">
+                <input type="password" id="accessCode" placeholder="Enter Access Code" onkeydown="checkEnter(event)">
+                <button onclick="verifyAccess()">ACCESS</button>
+            </div>
+            <p id="accessError" class="security-error"></p>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden by default until auth) -->
+    <div class="cr-container" id="mainContent" style="filter: blur(10px); pointer-events: none;">
+
+        <!-- Header -->
+        <header class="cr-header">
+            <div class="cr-badge"><span class="dot"></span> System Online</div>
+            <h1 class="cr-title">Laponlo Control Room</h1>
+            <p class="cr-subtitle">Agent Lock Management System</p>
+        </header>
+
+        <!-- Status Beacon -->
+        <div class="cr-status-beacon" id="statusBeacon" data-state="unlocked">
+            <div class="beacon-indicator unlocked" id="beaconIndicator">🔓</div>
+            <div class="beacon-info">
+                <div class="beacon-label">System Status</div>
+                <div class="beacon-state unlocked" id="beaconState">All Agents Active</div>
+                <div class="beacon-reason" id="beaconReason"></div>
+            </div>
+        </div>
+
+        <!-- Lock Controls -->
+        <div class="cr-card">
+            <div class="cr-card-title"><span class="icon">⚡</span> Lock Controls</div>
+            <div class="cr-lock-actions">
+                <button class="cr-action-btn cr-btn-lock" id="btnLock" onclick="handleLock()">
+                    🔒 Lock All Agents
+                </button>
+                <button class="cr-action-btn cr-btn-unlock" id="btnUnlock" onclick="handleUnlock()" disabled>
+                    🔓 Unlock Agents
+                </button>
+            </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="cr-card">
+            <div class="cr-card-title"><span class="icon">⏱</span> Auto-Lock Timer</div>
+
+            <div class="cr-timer-display">
+                <div class="cr-timer-digits" id="timerDisplay">00:00:00</div>
+                <div class="cr-timer-label" id="timerLabel">No timer active</div>
+            </div>
+
+            <div class="cr-timer-controls" id="timerPresets">
+                <button class="cr-preset-btn" data-months="1" onclick="selectPreset(this)">1 Month</button>
+                <button class="cr-preset-btn" data-months="2" onclick="selectPreset(this)">2 Months</button>
+                <button class="cr-preset-btn" data-months="3" onclick="selectPreset(this)">3 Months</button>
+            </div>
+
+            <div class="cr-custom-time">
+                <label>Custom Months:</label>
+                <input type="number" id="customMonths" placeholder="e.g. 4, 10, 12" min="1" step="1"
+                    oninput="handleCustomMonth(this)">
+            </div>
+
+            <div class="cr-custom-time">
+                <label>Link Renewed Date:</label>
+                <input type="datetime-local" id="targetDateTime">
+            </div>
+
+            <div class="cr-custom-time" style="margin-top: 5px;">
+                <label style="color: var(--cr-green);">Calculated Next Renew:</label>
+                <span id="calculatedNextRenew" style="color: #fff; font-family: var(--cr-font-mono);">--</span>
+            </div>
+
+            <div class="cr-timer-start-row">
+                <button class="cr-btn-start-timer" id="btnStartTimer" onclick="handleStartTimer()">
+                    ▶ Start Timer
+                </button>
+                <button class="cr-btn-cancel-timer" id="btnCancelTimer" onclick="handleCancelTimer()"
+                    style="display:none;">
+                    ✕ Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="cr-card">
+            <div class="cr-card-title"><span class="icon">🔗</span> Quick Links</div>
+            <div class="cr-links">
+                <a href="link-renewal.html" class="cr-link-item">
+                    <span class="link-icon">📅</span> Link Renewal
+                </a>
+                <a href="agent.html" class="cr-link-item">
+                    <span class="link-icon">🎮</span> Agent V1
+                </a>
+                <a href="agent2.html" class="cr-link-item">
+                    <span class="link-icon">🎯</span> Agent V2
+                </a>
+                <a href="../index.html" class="cr-link-item">
+                    <span class="link-icon">🏠</span> Home
+                </a>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="cr-card">
+            <div class="cr-card-title"><span class="icon">📋</span> Activity Log</div>
+            <div class="cr-log" id="activityLog">
+                <div class="cr-log-entry">
+                    <span class="cr-log-time">--:--</span>
+                    <span class="cr-log-msg">Waiting for activity...</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="cr-footer">
+            &copy; 2025 Laponlo. Control Room v1.0
+        </footer>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="../scripts/firebase-config.js"></script>
+    <script src="../scripts/lock-manager.js"></script>
+
+    <script>
+        // ========== SECURITY ==========
+        const AUTH_KEY = 'cr_authorized';
+        // Hashed Answer: f7c04cd188329e4b592350874dc2a0d3b148475c9183c77a3fcb4dd2208fd73a
+        const ACCESS_HASH = 'f7c04cd188329e4b592350874dc2a0d3b148475c9183c77a3fcb4dd2208fd73a';
+
+        function checkAuth() {
+            if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+                unlockUI();
+            } else {
+                document.getElementById('accessCode').focus();
+            }
+        }
+
+        async function verifyAccess() {
+            const input = document.getElementById('accessCode');
+            const error = document.getElementById('accessError');
+            const val = input.value;
+
+            if (!val) return;
+
+            // Calculate SHA-256 hash of input
+            const msgBuffer = new TextEncoder().encode(val);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+            if (hashHex === ACCESS_HASH) {
+                sessionStorage.setItem(AUTH_KEY, 'true');
+                unlockUI();
+            } else {
+                error.textContent = 'ACCESS DENIED: Invalid Credentials';
+                input.value = '';
+                input.className = 'error';
+                setTimeout(() => input.className = '', 500);
+            }
+        }
+
+        function checkEnter(e) {
+            if (e.key === 'Enter') verifyAccess();
+        }
+
+        function unlockUI() {
+            const overlay = document.getElementById('securityOverlay');
+            const main = document.getElementById('mainContent');
+
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+
+            main.style.filter = 'none';
+            main.style.pointerEvents = 'all';
+        }
+
+        // ========== STATE ==========
+        let selectedMonths = 0;
+        let timerInterval = null;
+        let currentLockState = false;
+
+        // ========== INIT ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth(); // Check security first
+
+            // Listen for real-time lock changes
+            LaponloLock.onLockChange((data) => {
+                currentLockState = data.locked;
+                updateBeacon(data);
+                updateButtons(data.locked);
+                addLog(
+                    data.locked ? 'lock' : 'unlock',
+                    data.locked
+                        ? `Agents LOCKED — ${data.reason || 'manual'}`
+                        : 'Agents UNLOCKED'
+                );
+            });
+
+            // Listen for timer changes
+            // Listen for timer changes
+            LaponloLock.onTimerChange((data) => {
+                console.log('[ControlRoom] Timer update received:', data);
+                if (data.active && data.targetTime) {
+                    const remaining = data.targetTime - Date.now();
+                    if (remaining > 0) {
+                        startLocalCountdown(data.targetTime);
+                        document.getElementById('btnCancelTimer').style.display = 'inline-block';
+                        document.getElementById('btnStartTimer').textContent = '⏳ Timer Running';
+                        document.getElementById('btnStartTimer').disabled = true;
+                        addLog('timer', `Timer synced: ${formatDuration(remaining)} remaining`);
+                    } else {
+                        // Timer technically active but expired in past while page was closed
+                        console.warn('[ControlRoom] Timer expired while away');
+                        handleTimerExpired();
+                    }
+                } else {
+                    stopLocalCountdown();
+                    document.getElementById('btnCancelTimer').style.display = 'none';
+                    document.getElementById('btnStartTimer').textContent = '▶ Start Timer';
+                    document.getElementById('btnStartTimer').disabled = false;
+                }
+            });
+
+            // Initialize Renewal Date Sync
+            initRenewalDate();
+        });
+
+        // ... (Rest of existing functions) ...
+
+
+        // ========== RENEWAL DATE SYNC ==========
+        function initRenewalDate() {
+            const dateInput = document.getElementById('targetDateTime');
+
+            // Set default to NOW if empty
+            if (!dateInput.value) {
+                const now = new Date();
+                dateInput.value = toLocalIso(now);
+            }
+
+            // Update calculation on date change
+            dateInput.addEventListener('change', () => updateCalculation());
+
+            // 2. Listen for changes from FIREBASE
+            if (window.LaponloLock && LaponloLock.onRenewalChange) {
+                LaponloLock.onRenewalChange((data) => {
+                    if (data && data.lastRenewed) {
+                        const date = new Date(data.lastRenewed);
+                        const localIso = toLocalIso(date);
+                        if (dateInput.value !== localIso) {
+                            dateInput.value = localIso;
+                        }
+                        updateCalculation();
+                    }
+                });
+            }
+        }
+
+        function toLocalIso(date) {
+            const pad = (n) => n < 10 ? '0' + n : n;
+            return date.getFullYear() +
+                '-' + pad(date.getMonth() + 1) +
+                '-' + pad(date.getDate()) +
+                'T' + pad(date.getHours()) +
+                ':' + pad(date.getMinutes());
+        }
+
+        // ========== BEACON UI ==========
+        function updateBeacon(data) {
+            const beacon = document.getElementById('statusBeacon');
+            const indicator = document.getElementById('beaconIndicator');
+            const state = document.getElementById('beaconState');
+            const reason = document.getElementById('beaconReason');
+
+            if (data.locked) {
+                beacon.dataset.state = 'locked';
+                indicator.className = 'beacon-indicator locked';
+                indicator.textContent = '🔒';
+                state.className = 'beacon-state locked';
+                state.textContent = 'All Agents Locked';
+                reason.textContent = data.reason ? `Reason: ${data.reason}` : '';
+            } else {
+                beacon.dataset.state = 'unlocked';
+                indicator.className = 'beacon-indicator unlocked';
+                indicator.textContent = '🔓';
+                state.className = 'beacon-state unlocked';
+                state.textContent = 'All Agents Active';
+                reason.textContent = '';
+            }
+        }
+
+        function updateButtons(locked) {
+            document.getElementById('btnLock').disabled = locked;
+            document.getElementById('btnUnlock').disabled = !locked;
+        }
+
+        // ========== LOCK / UNLOCK ==========
+        async function handleLock() {
+            await LaponloLock.setLock(true, 'manual-lock');
+        }
+
+        async function handleUnlock() {
+            await LaponloLock.setLock(false, '');
+            await LaponloLock.cancelTimer();
+        }
+
+        // ========== TIMER LOGIC ==========
+        function selectPreset(btn) {
+            document.querySelectorAll('.cr-preset-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedMonths = parseInt(btn.dataset.months);
+            document.getElementById('customMonths').value = ''; // clear custom
+            updateCalculation();
+        }
+
+        function handleCustomMonth(input) {
+            document.querySelectorAll('.cr-preset-btn').forEach(b => b.classList.remove('active'));
+            const val = parseInt(input.value);
+            if (val > 0) {
+                selectedMonths = val;
+            } else {
+                selectedMonths = 0;
+            }
+            updateCalculation();
+        }
+
+        function updateCalculation() {
+            const baseDateStr = document.getElementById('targetDateTime').value;
+            const display = document.getElementById('calculatedNextRenew');
+
+            if (!baseDateStr || selectedMonths <= 0) {
+                display.textContent = '--';
+                return;
+            }
+
+            const baseDate = new Date(baseDateStr);
+            const nextDate = new Date(baseDate);
+            nextDate.setMonth(baseDate.getMonth() + selectedMonths);
+
+            const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            display.textContent = nextDate.toLocaleDateString('en-US', options);
+        }
+
+        async function handleStartTimer() {
+            const dateInput = document.getElementById('targetDateTime');
+            const baseDateStr = dateInput.value;
+
+            if (!baseDateStr) {
+                alert('Please set a Link Renewed Date.');
+                return;
+            }
+            if (selectedMonths <= 0) {
+                // If user hasn't selected a preset, check if custom input has value
+                const customInput = document.getElementById('customMonths');
+                if (customInput && customInput.value > 0) {
+                    selectedMonths = parseInt(customInput.value);
+                } else {
+                    alert('Please select a Month duration.');
+                    return;
+                }
+            }
+
+            const baseDate = new Date(baseDateStr);
+            const nextDate = new Date(baseDate);
+
+            // Safe month addition
+            const targetMonth = nextDate.getMonth() + selectedMonths;
+            nextDate.setMonth(targetMonth);
+            // Handle day overflow (e.g. Jan 31 + 1 month -> Feb 28/29)
+            if (nextDate.getDate() !== baseDate.getDate()) {
+                nextDate.setDate(0);
+            }
+
+            const now = new Date();
+            const durationMs = nextDate.getTime() - now.getTime();
+
+            // Allow setting even if slightly in past? No, usually future.
+            // But for "Next Renew", it *should* be in the future.
+
+            if (durationMs <= 0) {
+                if (!confirm("The calculated Next Renew date is in the past. Continue anyway?")) {
+                    return;
+                }
+            }
+
+            // 1. Set Timer (for auto-lock)
+            // If duration is negative, timer might lock immediately.
+            await LaponloLock.setTimer(durationMs > 0 ? durationMs : 0);
+
+            // 2. Sync Renewal Data
+            if (LaponloLock.setRenewalConfig) {
+                await LaponloLock.setRenewalConfig({
+                    lastRenewed: baseDate.getTime(),
+                    nextRenew: nextDate.getTime(),
+                    monthsDuration: selectedMonths
+                });
+            }
+
+            addLog('timer', `Timer Started: ${selectedMonths} Months`);
+        }
+
+        async function handleCancelTimer() {
+            await LaponloLock.cancelTimer();
+            addLog('timer', 'Timer cancelled');
+        }
+
+        async function handleTimerExpired() {
+            stopLocalCountdown();
+            const display = document.getElementById('timerDisplay');
+            const label = document.getElementById('timerLabel');
+
+            if (display && label) {
+                display.textContent = '00:00:00';
+                display.className = 'cr-timer-digits';
+                display.style.fontSize = '';
+                label.textContent = 'Timer expired — locking agents...';
+            }
+
+            // Auto-lock when timer hits zero
+            // We check currentLockState to avoid redundant writes if already locked
+            if (!currentLockState) {
+                console.log('[ControlRoom] Timer expired, engaging lock.');
+                await LaponloLock.setLock(true, 'timer-expired');
+                await LaponloLock.cancelTimer();
+                addLog('lock', 'Auto-locked: timer expired');
+            } else {
+                console.log('[ControlRoom] Timer expired, but already locked. Just cancelling timer.');
+                await LaponloLock.cancelTimer();
+            }
+        }
+
+        function startLocalCountdown(targetTime) {
+            stopLocalCountdown();
+            const display = document.getElementById('timerDisplay');
+            const label = document.getElementById('timerLabel');
+
+            timerInterval = setInterval(async () => {
+                const remaining = targetTime - Date.now();
+
+                if (remaining <= 0) {
+                    handleTimerExpired();
+                    return;
+                }
+
+                const days = Math.floor(remaining / (24 * 3600000));
+                const h = Math.floor((remaining % (24 * 3600000)) / 3600000);
+                const m = Math.floor((remaining % 3600000) / 60000);
+                const s = Math.floor((remaining % 60000) / 1000);
+
+                if (days > 0) {
+                    display.textContent = `${days}d ${h}h ${m}m ${s}s`;
+                    display.style.fontSize = 'clamp(24px, 4vw, 36px)';
+                } else {
+                    display.textContent =
+                        String(h).padStart(2, '0') + ':' +
+                        String(m).padStart(2, '0') + ':' +
+                        String(s).padStart(2, '0');
+                    display.style.fontSize = '';
+                }
+
+                label.textContent = 'Time until auto-lock';
+
+                // Visual urgency
+                if (remaining < 10000) {
+                    display.className = 'cr-timer-digits critical';
+                } else if (remaining < 60000) {
+                    display.className = 'cr-timer-digits warning';
+                } else {
+                    display.className = 'cr-timer-digits';
+                }
+            }, 250);
+        }
+
+        function stopLocalCountdown() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            document.getElementById('timerDisplay').textContent = '00:00:00';
+            document.getElementById('timerDisplay').className = 'cr-timer-digits';
+            document.getElementById('timerLabel').textContent = 'No timer active';
+        }
+
+        function formatDuration(ms) {
+            const totalS = Math.floor(ms / 1000);
+            if (totalS < 60) return `${totalS}s`;
+            if (totalS < 3600) return `${Math.floor(totalS / 60)}m`;
+            if (totalS < 86400) return `${Math.floor(totalS / 3600)}h ${Math.floor((totalS % 3600) / 60)}m`;
+            return `${Math.floor(totalS / 86400)}d ${Math.floor((totalS % 86400) / 3600)}h`;
+        }
+
+        // ========== ACTIVITY LOG ==========
+        function addLog(type, message) {
+            const log = document.getElementById('activityLog');
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const entry = document.createElement('div');
+            entry.className = 'cr-log-entry';
+            entry.innerHTML = `
+                <span class="cr-log-time">${time}</span>
+                <span class="cr-log-msg ${type}">${message}</span>
+            `;
+
+            // Remove placeholder
+            if (log.children.length === 1 && log.children[0].querySelector('.cr-log-msg')?.textContent.includes('Waiting')) {
+                log.innerHTML = '';
+            }
+
+            log.prepend(entry);
+
+            // Keep max 50 entries
+            while (log.children.length > 50) {
+                log.removeChild(log.lastChild);
+            }
+        }
+    </script>
+</body>
+
+</html>

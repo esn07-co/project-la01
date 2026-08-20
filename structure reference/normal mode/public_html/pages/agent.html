@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Agent control panel for Tambola game">
+    <title>Agent Page - Laponlo</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo-icon.png">
+    <link rel="stylesheet" href="../styles/style.css">
+    <!-- Font Optimization -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ========== AVANT-GARDE DESIGN SYSTEM ========== */
+        :root {
+            --agent-card-bg: rgba(15, 23, 42, 0.95);
+            /* Deep Slate, Opaque */
+            --agent-accent: var(--color-accent-yellow);
+            --agent-border: 1px solid rgba(255, 255, 255, 0.1);
+            --agent-border-bright: 1px solid rgba(255, 210, 28, 0.3);
+            --agent-glow: 0 8px 32px -4px rgba(0, 0, 0, 0.5);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-text: 'Poppins', sans-serif;
+        }
+
+        .agent-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-md);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== LOGIN MODAL ========== */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(26, 0, 51, 0.95);
+            /* Performance: Reduce blur on mobile */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .login-modal {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+        }
+
+        .login-modal.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: var(--agent-card-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--color-accent-yellow);
+            border-radius: 28px;
+            padding: var(--spacing-xl);
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), var(--glow-yellow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-accent-yellow), var(--color-accent-teal));
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--color-text-primary);
+            font-family: var(--font-text);
+            margin-top: var(--spacing-sm);
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: var(--color-accent-teal);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* ========== CONTROL PANEL - MOBILE FIRST ========== */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .control-card {
+            background: var(--agent-card-bg);
+            backdrop-filter: blur(20px);
+            border: var(--agent-border);
+            border-radius: 24px;
+            padding: var(--spacing-lg);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 0;
+            box-shadow: var(--agent-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+        }
+
+        .control-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--agent-border-bright);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        .control-card h3 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--color-accent-yellow);
+            margin-bottom: var(--spacing-lg);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+
+        /* ========== FORM ELEMENTS ========== */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: var(--color-text-primary);
+            font-family: var(--font-text);
+            font-size: 15px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--color-accent-teal);
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 0 4px rgba(0, 255, 198, 0.1);
+        }
+
+        /* Highlight for Date Input */
+        input[type="datetime-local"] {
+            color-scheme: dark;
+            position: relative;
+        }
+
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            background-color: var(--color-accent-yellow);
+            padding: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+            background-color: var(--color-accent-teal);
+            transform: scale(1.1);
+        }
+
+        /* ========== CREATE GAME - RESPONSIVE GRID ========== */
+        .create-game-grid {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        /* ========== PRIZE CHECKBOXES ========== */
+        .prize-checkboxes {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .prize-checkbox,
+        .prize-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            min-height: 48px;
+            transition: all 0.2s ease;
+        }
+
+        .prize-checkbox:hover,
+        .prize-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .prize-checkbox input,
+        .prize-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* ========== ACTION BUTTONS ========== */
+        .action-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            margin-top: var(--spacing-md);
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .btn-small {
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: var(--font-size-sm);
+            min-height: 44px;
+            /* Touch-friendly */
+        }
+
+        /* ========== STATUS BADGE ========== */
+        .status-badge {
+            display: inline-block;
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--radius-full);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+        }
+
+        .status-badge.active {
+            border-color: var(--color-accent-teal);
+            color: var(--color-accent-teal);
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge.inactive {
+            border-color: var(--color-text-muted);
+            color: var(--color-text-muted);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* ========== STAT BOXES ========== */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+        }
+
+        .stat-box {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+            padding: var(--spacing-lg);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        .stat-box .label {
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .stat-box .value {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ========== MODAL ========== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(26, 0, 51, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: var(--spacing-md);
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--agent-card-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--color-accent-yellow);
+            border-radius: 28px;
+            padding: var(--spacing-xl);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), var(--glow-yellow);
+            position: relative;
+            will-change: transform;
+        }
+
+        @media (max-width: 768px) {
+            .modal-content {
+                padding: var(--spacing-lg);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: var(--spacing-sm);
+            right: var(--spacing-sm);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--color-text-muted);
+            font-size: var(--font-size-xl);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ========== TICKET TABLE - PREMIUM DESIGN ========== */
+        .ticket-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 4px;
+            margin-top: var(--spacing-sm);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .ticket-table td {
+            width: 11.11%;
+            height: 44px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: var(--font-display);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ticket-table td.number {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .ticket-table td.number:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+            z-index: 2;
+        }
+
+        .ticket-table td.empty {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .ticket-table td.marked {
+            background: linear-gradient(145deg, var(--color-accent-yellow), #e6a700) !important;
+            color: #000000 !important;
+            border-color: var(--color-accent-yellow) !important;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            animation: pulse-mark 1s ease-in-out;
+        }
+
+        @keyframes pulse-mark {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ========== TICKET GRID ========== */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 6px;
+        }
+
+        .number-btn {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 40px;
+        }
+
+        .number-btn.booked {
+            background: var(--color-accent-yellow);
+            color: var(--color-bg-dark);
+            border-color: var(--color-accent-yellow);
+        }
+
+        /* ========== THEME SELECTOR ========== */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .theme-item {
+            position: relative;
+            aspect-ratio: 9/16;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .theme-item:hover {
+            transform: scale(1.05);
+            border-color: var(--color-accent-yellow);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .theme-item.active {
+            border-color: var(--color-accent-teal);
+            box-shadow: 0 0 20px rgba(0, 255, 198, 0.5);
+        }
+
+        .theme-item.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            z-index: 2;
+        }
+
+        .theme-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .theme-item .theme-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 4px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 9px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 767px) {
+            .theme-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 6px;
+            }
+
+            .theme-item .theme-name {
+                font-size: 7px;
+                padding: 2px;
+            }
+        }
+
+        /* ========== BACKGROUND ========== */
+        body {
+            background-image: url('../assets/backgroundimage.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* ========== TABLET BREAKPOINT (768px+) ========== */
+        @media (min-width: 768px) {
+            .agent-container {
+                padding: var(--spacing-lg);
+            }
+
+            .control-card {
+                padding: var(--spacing-lg);
+            }
+
+            .create-game-grid {
+                flex-direction: row;
+            }
+
+            .create-game-grid>div {
+                flex: 1;
+            }
+
+            .prize-checkboxes {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ========== DESKTOP BREAKPOINT (1024px+) ========== */
+        @media (min-width: 1024px) {
+            .control-panel {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--spacing-lg);
+            }
+
+            .control-card.full-width {
+                grid-column: span 2;
+            }
+
+            .stat-box .value {
+                font-size: 28px;
+            }
+        }
+
+        /* ========== LARGE DESKTOP (1400px+) ========== */
+        @media (min-width: 1400px) {
+            .agent-container {
+                padding: var(--spacing-xl);
+            }
+        }
+
+        /* ========== LINK MANAGER PANEL ========== */
+        .link-manager-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .link-item {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .link-item:hover {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: rgba(0, 255, 198, 0.2);
+            transform: translateX(4px);
+        }
+
+        .link-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-accent-yellow);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .link-url {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .link-btn {
+            flex: 1;
+            padding: 8px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .link-btn-copy {
+            background: linear-gradient(135deg, var(--color-accent-teal) 0%, #00b386 100%);
+            color: var(--color-bg-primary);
+            box-shadow: 0 2px 10px rgba(0, 255, 198, 0.3);
+        }
+
+        .link-btn-copy:hover {
+            background: linear-gradient(135deg, #4dffdb 0%, var(--color-accent-teal) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 255, 198, 0.4);
+        }
+
+        .link-btn-share {
+            background: linear-gradient(135deg, var(--color-accent-yellow) 0%, #e6a700 100%);
+            color: var(--color-bg-primary);
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .link-btn-share:hover {
+            background: linear-gradient(135deg, #ffe066 0%, var(--color-accent-yellow) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .link-btn.copied {
+            background: linear-gradient(135deg, var(--color-accent-teal) 0%, #00b386 100%) !important;
+        }
+
+        @media (min-width: 480px) {
+            .link-item {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .link-url {
+                flex: 1;
+            }
+
+            .link-actions {
+                flex-shrink: 0;
+            }
+        }
+
+        /* ========== TIME INTERVAL SELECTOR ========== */
+        .interval-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: var(--font-display);
+            min-width: 50px;
+        }
+
+        .interval-option:hover {
+            background: rgba(0, 255, 198, 0.05);
+            border-color: rgba(0, 255, 198, 0.3);
+        }
+
+        .interval-option input[type="radio"] {
+            display: none;
+        }
+
+        .interval-option:has(input:checked) {
+            background: rgba(0, 255, 198, 0.2);
+            border-color: var(--color-accent-teal);
+            color: var(--color-accent-teal);
+            box-shadow: 0 0 10px rgba(0, 255, 198, 0.3);
+        }
+
+        .interval-option:has(input:disabled) {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+    <style>
+        /* SOLID GRID STYLES - MODERN AVANT-GARDE */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-auto-rows: min-content;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 8px !important;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .ticket-btn {
+            position: relative;
+            font-family: var(--font-display);
+            font-weight: 700;
+            padding: 12px 4px;
+            min-height: 44px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #ffffff;
+            color: #0f172a;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .ticket-btn:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .ticket-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Selected State */
+        .ticket-btn.selected {
+            background: linear-gradient(135deg, var(--color-accent-teal), #00d2ff) !important;
+            color: #000 !important;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 198, 0.4);
+            transform: scale(1.05);
+            z-index: 5;
+        }
+
+        /* Booked State */
+        .ticket-btn.booked {
+            background: #FFD21C !important;
+            color: #000000 !important;
+            border-color: #FFD21C;
+            cursor: not-allowed;
+            opacity: 1;
+            box-shadow: none;
+            transform: none !important;
+        }
+
+        /* Explicit available class if used */
+        .ticket-btn.available {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+
+        /* ========== GAME CONTROL MODAL - AVANT GARDE & MOBILE OPTIMIZED ========== */
+        .game-control-content {
+            background: rgba(18, 12, 36, 0.95);
+            /* Deep purple/black base */
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(121, 87, 213, 0.1);
+            border-radius: 32px;
+            /* Super rounded */
+            padding: var(--spacing-xl);
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            color: #fff;
+            margin-bottom: var(--spacing-lg);
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, #a5a5a5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Called Numbers Counter */
+        .called-counter-label {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .called-counter-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: #bfaaff;
+            /* Soft purple */
+            text-shadow: 0 0 20px rgba(191, 170, 255, 0.3);
+        }
+
+        .called-total {
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 400;
+        }
+
+        /* Current Number Display */
+        .current-number-container {
+            margin: var(--spacing-xl) auto;
+            position: relative;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Glowing Ring */
+        .current-number-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid rgba(191, 170, 255, 0.1);
+            box-shadow: 0 0 30px rgba(121, 87, 213, 0.2);
+        }
+
+        .current-number-ring::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: #bfaaff;
+            border-left-color: #bfaaff;
+            animation: spin-slow 8s linear infinite;
+        }
+
+        .current-number-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 8rem;
+            font-weight: 700;
+            color: #fff;
+            z-index: 2;
+            text-shadow: 0 0 0px rgba(255, 255, 255, 0);
+            /* Crisp edge */
+        }
+
+        @keyframes spin-slow {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Time Selector */
+        .time-selector-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .time-options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .time-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 0;
+            border-radius: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-btn input {
+            position: absolute;
+            opacity: 0;
+            inset: 0;
+            cursor: pointer;
+        }
+
+        .time-btn:has(input:checked) {
+            background: rgba(121, 87, 213, 0.2);
+            border-color: #bfaaff;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(121, 87, 213, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Action Buttons */
+        .control-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 16px;
+            border-radius: 20px;
+            /* Pill shape */
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #9f7aea 0%, #7f5af0 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(127, 90, 240, 0.4);
+        }
+
+        .btn-start:active {
+            transform: scale(0.96);
+        }
+
+        .btn-pause {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-pause:active {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Mobile Specifics */
+        @media (max-width: 768px) {
+            .ticket-grid {
+                grid-template-columns: repeat(6, 1fr) !important;
+                gap: 1px !important;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .ticket-btn {
+                font-size: 11px !important;
+                width: 100% !important;
+                aspect-ratio: 1;
+                /* Square on mobile */
+                padding: 0 !important;
+            }
+
+            #agentTicketSelectionGrid {
+                grid-template-columns: repeat(6, 1fr) !important;
+            }
+
+            /* Modal Mobile Fixes */
+            .game-control-content {
+                padding: var(--spacing-lg) var(--spacing-md);
+                width: 95%;
+                border-radius: 24px;
+            }
+
+            .current-number-container {
+                width: 160px;
+                height: 160px;
+                margin: var(--spacing-lg) auto;
+            }
+
+            .current-number-value {
+                font-size: 5rem;
+            }
+
+            .called-counter-value {
+                font-size: 2.5rem;
+            }
+
+            .control-actions {
+                flex-direction: row;
+                /* Keep side-by-side but perhaps stack if very small */
+            }
+
+            /* If screen is VERY small */
+            @media (max-width: 380px) {
+                .current-number-container {
+                    width: 140px;
+                    height: 140px;
+                }
+
+                .current-number-value {
+                    font-size: 4rem;
+                }
+            }
+
+        /* ===== REALTIME WINNERS MODAL CSS ===== */
+        @keyframes slideInWinner {
+            from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-winners-section {
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        .modal-winners-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .modal-winners-label {
+            font-size: 1.2rem;
+            color: var(--color-accent-yellow);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: bold;
+        }
+
+        .modal-winners-count-badge {
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 100px;
+            background: rgba(191, 170, 255, 0.15); 
+            border: 1px solid rgba(191, 170, 255, 0.3);
+            color: #bfaaff;
+        }
+
+        .modal-winners-list {
+            max-height: 350px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scrollbar-width: thin;
+        }
+
+        .modal-winner-chip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            animation: slideInWinner 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .modal-winner-chip.prize-fh {
+            border-color: rgba(255, 215, 0, 0.25);
+            background: rgba(255, 215, 0, 0.06);
+        }
+        .modal-winner-chip.prize-line {
+            border-color: rgba(0, 255, 198, 0.2);
+            background: rgba(0, 255, 198, 0.05);
+        }
+        .modal-winner-chip.prize-early {
+            border-color: rgba(167, 139, 250, 0.2);
+            background: rgba(167, 139, 250, 0.05);
+        }
+
+        .modal-winner-chip-icon {
+            font-size: 1.5rem;
+        }
+        .modal-winner-chip-body {
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-winner-chip-prize {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+        }
+        .modal-winner-chip-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .modal-winner-chip-ticket {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            margin-left: auto;
+        }
+        .modal-winners-empty {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.5);
+            font-style: italic;
+        }
+        }
+
+        /* ========== FLOATING BOOK TICKET BUTTON ========== */
+        .floating-btn {
+            position: fixed;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            background: linear-gradient(135deg, #a855f7 0%, #ff4cf0 100%);
+            color: #ffffff;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 14px 28px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 76, 240, 0.4), 0 0 15px rgba(168, 85, 247, 0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex; /* Shown by default */
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Hide ONLY when login modal is actively shown (not hidden) */
+        .login-modal:not(.hidden) ~ .floating-btn {
+            display: none !important;
+        }
+
+        .floating-btn:hover {
+            transform: translateX(-50%) translateY(-4px);
+            box-shadow: 0 16px 40px rgba(255, 76, 240, 0.6), 0 0 25px rgba(168, 85, 247, 0.4);
+            background: linear-gradient(135deg, #b866ff 0%, #ff5dff 100%);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .floating-btn:active {
+            transform: translateX(-50%) translateY(-1px) scale(0.96);
+            box-shadow: 0 6px 20px rgba(255, 76, 240, 0.3);
+        }
+
+        .agent-container {
+            padding-bottom: 90px !important;
+        }
+
+        /* Responsive Mobile Optimizations for Tiny Devices */
+        @media (max-width: 480px) {
+            .floating-btn {
+                bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+                padding: 12px 24px;
+                font-size: 0.9rem;
+                width: calc(100% - 32px); /* Edge-to-edge look with spacing on very small screens */
+                max-width: 280px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- LOCK OVERLAY -->
+    <div id="lockOverlay"
+        style="display:none; position:fixed; inset:0; background:#0a0118; z-index:9999; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+        <div style="font-size:64px; margin-bottom:24px; animation: pulse 2s infinite;">🔒</div>
+        <h1
+            style="color:#ff4444; font-family:'Space Grotesk',sans-serif; font-size:42px; margin-bottom:16px; letter-spacing: -1px; text-transform: uppercase; text-shadow: 0 0 30px rgba(255, 68, 68, 0.4);">
+            SYSTEM LOCKED</h1>
+        <p
+            style="color:#e0d4f7; font-family:'Poppins',sans-serif; font-size:16px; max-width:400px; line-height:1.6; margin-bottom: 24px;">
+            Access to this terminal has been restricted.<br>
+            <span style="opacity: 0.6;">Please initiate renewal sequence or contact administration.</span>
+        </p>
+        <div id="lockReason"
+            style="color:#ff4444; font-family:'Courier New', monospace; background:rgba(255,68,68,0.08); padding:8px 16px; border: 1px solid rgba(255,68,68,0.2); border-radius:100px; font-size:12px; letter-spacing: 1px;">
+        </div>
+    </div>
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <h2 style="text-align: center; font-family: var(--font-body); margin-bottom: var(--spacing-lg);">
+                Agent Login
+            </h2>
+            <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                <label style="display: block; margin-bottom: 4px; color: var(--color-text-secondary); font-size: 0.9rem;">Email:</label>
+                <input type="email" id="loginEmail" placeholder="ganggang@001.com" value="ganggang@001.com">
+            </div>
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 4px; color: var(--color-text-secondary); font-size: 0.9rem;">Password:</label>
+                <input type="password" id="loginPassword" placeholder="Enter password" value="ganggang@001">
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-lg);"
+                onclick="AgentController.handleLogin()">
+                Login
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Removed -->
+
+
+
+    <!-- Main Content -->
+    <main id="agentContent" style="display: none; padding-top: 80px;">
+        <section class="page-section" style="min-height: auto; padding: var(--spacing-lg) 0;">
+            <div class="agent-container">
+                <!-- Header -->
+                <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                    <h1 style="font-family: var(--font-body);">Agent Control Panel</h1>
+                    <p style="color: var(--color-text-secondary); margin-top: var(--spacing-sm);">
+                        Game Status: <span class="status-badge" id="gameStatusBadge">Inactive</span>
+                    </p>
+                    <div
+                        style="margin-top: var(--spacing-md); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                        <button class="btn btn-secondary btn-small" onclick="AgentController.handleLogout()">
+                            Logout
+                        </button>
+                        <button class="btn btn-info btn-small" onclick="AgentController.openGameHistoryModal()">
+                            📜 Game History
+                        </button>
+                        <a href="poster-design.html" class="btn btn-primary btn-small" style="text-decoration: none;">
+                            🎨 Poster Designer
+                        </a>
+                        <button class="btn btn-primary btn-small" onclick="document.getElementById('realtimeWinnerModal').classList.remove('hidden')" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #000; border: none; box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">
+                            🏆 Live Winners
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Control Panels -->
+                <div class="control-panel">
+                    <!-- Create Game with Prize Selection -->
+                    <div class="control-card full-width">
+                        <h3>🎮 Create Game</h3>
+                        <div class="create-game-grid">
+                            <div>
+                                <div class="form-group">
+                                    <label>Number of Tickets:</label>
+                                    <input type="number" id="ticketCount" value="12" min="6" max="1999">
+                                    <small
+                                        style="color: var(--color-text-muted); font-size: var(--font-size-xs); display: block; margin-top: 4px;">
+                                        Multiples of 6 recommended
+                                    </small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Ticket Price (₹):</label>
+                                    <input type="number" id="ticketPrice" value="100" min="0" step="10">
+                                </div>
+
+
+
+                                <button class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-sm);"
+                                    onclick="confirmCreateGame()">
+                                    Create New Game
+                                </button>
+                            </div>
+                            <div>
+                                <div class="form-group">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                        <label style="margin-bottom: 0;">Select Prizes for this Game:</label>
+                                        <div style="display: flex; gap: 10px;">
+                                            <button onclick="AgentController.toggleAllPrizes(true)"
+                                                style="background: none; border: none; color: var(--color-accent-blue); cursor: pointer; font-size: 12px; text-decoration: underline; padding: 0;">Select
+                                                All</button>
+                                            <button onclick="AgentController.toggleAllPrizes(false)"
+                                                style="background: none; border: none; color: var(--color-text-secondary); cursor: pointer; font-size: 12px; text-decoration: underline; padding: 0;">Deselect
+                                                All</button>
+                                        </div>
+                                    </div>
+                                    <div class="prize-checkboxes" id="prizeCheckboxes">
+                                        <!-- Generated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Game Controls -->
+                    <div class="control-card">
+                        <h3>🎯 Game Controls</h3>
+
+                        <!-- Game Schedule Control -->
+                        <div
+                            style="margin-bottom: var(--spacing-md); padding: var(--spacing-md); background: rgba(26, 0, 51, 0.5); border-radius: var(--radius-md); border: 1px solid var(--glass-border);">
+                            <label
+                                style="display: block; margin-bottom: var(--spacing-sm); color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 600;">
+                                📅 Game Schedule (Optional)
+                            </label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="datetime-local" id="gameScheduleInput"
+                                    style="flex-grow: 1; padding: 6px; border-radius: 4px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white;">
+                                <button class="btn btn-secondary btn-small"
+                                    onclick="AgentController.updateGameSchedule()" style="white-space: nowrap;">
+                                    Save Time
+                                </button>
+                            </div>
+                            <small
+                                style="color: var(--color-text-muted); font-size: 10px; display: block; margin-top: 6px;">
+                                Update the start time for the current game. Players will see a countdown.
+                            </small>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-small" onclick="AgentController.startGame()">
+                                Start Game
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-small" id="toggleBookingBtn"
+                                onclick="AgentController.toggleBookingStatus()">
+                                Close Booking
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="AgentController.resetGame()">
+                                Reset Game
+                            </button>
+                        </div>
+
+                        <!-- Time Interval Selector -->
+                        <div
+                            style="margin-top: var(--spacing-md); padding: var(--spacing-md); background: rgba(26, 0, 51, 0.5); border-radius: var(--radius-md); border: 1px solid var(--glass-border);">
+                            <label
+                                style="display: block; margin-bottom: var(--spacing-sm); color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 600;">
+                                ⏱️ Time Interval (seconds):
+                            </label>
+                            <div id="timeIntervalSelectorDashboard" class="time-interval-selector-container"
+                                style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="5" checked>
+                                    <span>5s</span>
+                                </label>
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="7">
+                                    <span>7s</span>
+                                </label>
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="10">
+                                    <span>10s</span>
+                                </label>
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="12">
+                                    <span>12s</span>
+                                </label>
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="15">
+                                    <span>15s</span>
+                                </label>
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="18">
+                                    <span>18s</span>
+                                </label>
+                                <label class="interval-option">
+                                    <input type="radio" name="timeInterval" value="20">
+                                    <span>20s</span>
+                                </label>
+                            </div>
+                            <small
+                                style="color: var(--color-text-muted); font-size: 10px; display: block; margin-top: 6px;">
+                                Controls wheel spin duration / panel number gap
+                            </small>
+                        </div>
+
+                        <div
+                            style="margin-top: var(--spacing-md); padding: var(--spacing-md); background: rgba(26, 0, 51, 0.5); border-radius: var(--radius-md);">
+                            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                                Booking Status: <span id="bookingStatusDisplay"
+                                    style="color: var(--color-accent-teal);">Open</span>
+                            </p>
+                            <p
+                                style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--spacing-xs);">
+                                Game ID: <span id="gameIdDisplay" style="color: var(--color-accent-yellow);">None</span>
+                            </p>
+                            <p
+                                style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--spacing-xs);">
+                                Called Numbers: <span id="calledCountDisplay"
+                                    style="color: var(--color-accent-teal);">0</span>
+                            </p>
+                            <p
+                                style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--spacing-xs);">
+                                Time Interval: <span id="timeIntervalDisplay"
+                                    style="color: var(--color-accent-yellow);">7s</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Statistics Panel -->
+                    <div class="control-card">
+                        <h3>📊 Ticket Statistics</h3>
+                        <div
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-top: var(--spacing-md);">
+                            <!-- Available -->
+                            <div class="stat-box"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 8px; text-align: center;">
+                                <div
+                                    style="font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 5px;">
+                                    Available</div>
+                                <div id="bizTicketsLeft"
+                                    style="font-size: 28px; font-weight: bold; color: var(--color-accent-yellow);">0
+                                </div>
+                            </div>
+                            <!-- Booked -->
+                            <div class="stat-box"
+                                style="background: rgba(0, 255, 198, 0.1); padding: 15px; border-radius: 8px; text-align: center;">
+                                <div
+                                    style="font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 5px;">
+                                    Booked</div>
+                                <div id="bizTotalBooked"
+                                    style="font-size: 28px; font-weight: bold; color: var(--color-accent-teal);">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Agent Bookings Table -->
+                        <div
+                            style="background: rgba(0, 0, 0, 0.3); padding: 12px; border-radius: 8px; margin-top: var(--spacing-md); border: 1px solid var(--glass-border);">
+                            <h4
+                                style="color: var(--color-accent-teal); font-size: 12px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px;">
+                                SUB-AGENT BOOKINGS</h4>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                <thead>
+                                    <tr style="color: var(--color-text-secondary); text-align: left;">
+                                        <th style="padding: 4px;">Agent</th>
+                                        <th style="padding: 4px; text-align: right;">Tickets</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bizSubAgentTable">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- PDF Download Button -->
+                        <div
+                            style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--glass-border);">
+                            <button class="btn btn-primary btn-small" onclick="downloadBookingDetailsPDF()"
+                                style="width: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <span style="font-size: 1.2em;">📄</span>
+                                Download Booking Details (PDF)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Business Info Panel -->
+                    <div class="control-card">
+                        <h3 style="color: var(--color-accent-teal);">💰 Business Info</h3>
+                        <div
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-top: var(--spacing-md);">
+
+                            <!-- Core Stats -->
+                            <div class="stat-box"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px;">
+                                <div
+                                    style="font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase;">
+                                    Total Ticket</div>
+                                <div id="bizTotalTickets" style="font-size: 18px; font-weight: bold;">0</div>
+                            </div>
+                            <div class="stat-box"
+                                style="background: rgba(0, 255, 198, 0.1); padding: 10px; border-radius: 8px;">
+                                <div
+                                    style="font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase;">
+                                    Ticket Price</div>
+                                <div id="bizTicketPrice" style="font-size: 18px; font-weight: bold;">₹0</div>
+                            </div>
+
+                            <!-- Sheet Stats -->
+                            <div class="stat-box"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px;">
+                                <div
+                                    style="font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase;">
+                                    Full Sheets</div>
+                                <div id="bizFullSheets" style="font-size: 16px;">0</div>
+                            </div>
+                            <div class="stat-box"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px;">
+                                <div
+                                    style="font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase;">
+                                    Half Sheets</div>
+                                <div id="bizHalfSheets" style="font-size: 16px;">0</div>
+                            </div>
+
+                            <!-- Financials -->
+                            <div class="stat-box"
+                                style="grid-column: span 2; background: rgba(0, 0, 0, 0.3); padding: 12px; border-radius: 8px; margin-top: 5px; border: 1px solid var(--glass-border);">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span style="font-size: 12px; color: var(--color-text-muted);">Total Revenue:</span>
+                                    <span id="bizRevenue"
+                                        style="color: var(--color-accent-teal); font-weight: bold;">₹0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span style="font-size: 12px; color: var(--color-text-muted);">Total Prize
+                                        Money:</span>
+                                    <span id="bizPrizeMoney" style="color: #ff6b6b; font-weight: bold;">-₹0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span style="font-size: 12px; color: var(--color-text-muted);">Sub-Agent Comm
+                                        (10%):</span>
+                                    <span id="bizCommission" style="color: #ff6b6b; font-weight: bold;">-₹0</span>
+                                </div>
+                                <div
+                                    style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
+                                    <span style="font-size: 14px; color: var(--color-text-primary);">Net Profit:</span>
+                                    <span id="bizProfit"
+                                        style="color: var(--color-accent-yellow); font-weight: bold; font-size: 16px;">₹0</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Link Manager Panel -->
+                    <div class="control-card">
+                        <h3>🔗 Link Manager</h3>
+                        <div class="link-manager-container">
+                            <!-- Game Link -->
+                            <div class="link-item">
+                                <span class="link-label">Game</span>
+                                <div class="link-url" id="linkGame">game.html</div>
+                                <div class="link-actions">
+                                    <button class="link-btn link-btn-copy" onclick="copyLink('game')">
+                                        COPY LINK
+                                    </button>
+                                    <button class="link-btn link-btn-share" onclick="shareLink('game')">
+                                        SHARE LINK
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Admin Link -->
+                            <div class="link-item">
+                                <span class="link-label">Admin</span>
+                                <div class="link-url" id="linkAdmin">agent.html</div>
+                                <div class="link-actions">
+                                    <button class="link-btn link-btn-copy" onclick="copyLink('admin')">
+                                        COPY LINK
+                                    </button>
+                                    <button class="link-btn link-btn-share" onclick="shareLink('admin')">
+                                        SHARE LINK
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Agent Link -->
+                            <div class="link-item">
+                                <span class="link-label">Agent</span>
+                                <div class="link-url" id="linkAgent">sub-agent.html</div>
+                                <div class="link-actions">
+                                    <button class="link-btn link-btn-copy" onclick="copyLink('agent')">
+                                        COPY LINK
+                                    </button>
+                                    <button class="link-btn link-btn-share" onclick="shareLink('agent')">
+                                        SHARE LINK
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Contact Settings -->
+                    <div class="control-card">
+                        <h3>📞 Admin Contact Settings</h3>
+                        <p
+                            style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--spacing-sm);">
+                            Set the WhatsApp number for ticket booking confirmations.
+                        </p>
+                        <div class="form-group">
+                            <label>WhatsApp Number (with country code, no +):</label>
+                            <input type="text" id="adminContactNumber" placeholder="Enter WhatsApp Number">
+
+                        </div>
+                        <button class="btn btn-primary btn-small" onclick="AgentController.saveAdminContact()"
+                            style="width: 100%;">
+                            💾 Save Number
+                        </button>
+                        <p id="adminContactStatus"
+                            style="font-size: 12px; margin-top: 8px; min-height: 18px; text-align: center;"></p>
+
+                        <!-- WhatsApp Group Link -->
+                        <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--glass-border);">
+                            <div class="form-group">
+                                <label>WhatsApp Group Invite Link:</label>
+                                <input type="text" id="adminGroupLink" placeholder="Paste WhatsApp Group Invite Link">
+                            </div>
+                            <button class="btn btn-primary btn-small" onclick="AgentController.saveWhatsAppGroupLink()"
+                                style="width: 100%; background: linear-gradient(135deg, #25D366, #128C7E); border: none;">
+                                💬 Save Group Link
+                            </button>
+                            <p id="adminGroupLinkStatus"
+                                style="font-size: 12px; margin-top: 8px; min-height: 18px; text-align: center;"></p>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Booking Form for Agent -->
+                    <div id="bookTicketSection" class="control-card" style="margin-top: var(--spacing-lg);">
+                        <h3>🎫 Book Ticket for Player</h3>
+
+                        <!-- Ticket Selection & Booking Panel (Mobile Optimized) -->
+                        <div id="agentBookingPanel" class="selection-panel"
+                            style="background: rgba(26, 0, 51, 0.6); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: var(--spacing-md);">
+
+                            <!-- Header & Controls -->
+                            <div class="selection-header"
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <div class="selection-title"
+                                    style="color: var(--color-accent-teal); font-weight: bold; font-size: 1.1em;">
+                                    🎫 Selected: <span class="selection-count" id="agentSelectionCount"
+                                        style="background: var(--color-accent-teal); color: black; padding: 2px 8px; border-radius: 12px; font-size: 0.9em;">0</span>
+                                </div>
+                                <div class="carousel-nav" style="display: flex; gap: 8px;">
+                                    <button class="carousel-btn" onclick="AgentController.prevSlide()"
+                                        style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.1); color: white;">&lt;</button>
+                                    <button class="carousel-btn" onclick="AgentController.nextSlide()"
+                                        style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.1); color: white;">&gt;</button>
+                                </div>
+                            </div>
+
+                            <!-- Ticket Carousel -->
+                            <div class="carousel-wrapper"
+                                style="overflow: hidden; margin-bottom: 15px; position: relative;">
+                                <div class="carousel-track" id="agentCarouselTrack"
+                                    style="display: flex; transition: transform 0.3s ease;">
+                                    <!-- Slides injected by JS -->
+                                    <div
+                                        style="width: 100%; text-align: center; padding: 20px; color: var(--color-text-muted); font-style: italic;">
+                                        Tap tickets below to select
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="carousel-dots" id="agentCarouselDots"
+                                style="display: flex; justify-content: center; gap: 6px; margin-bottom: 15px;"></div>
+
+                            <!-- Summary & Booking Form -->
+                            <div id="agentTicketSummary"
+                                style="margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; font-size: 0.9em;">
+                                <!-- Summary injected by JS -->
+                            </div>
+
+                            <div class="booking-form" style="margin-top: 10px;">
+                                <div class="booking-controls"
+                                    style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+                                    <div style="flex: 1; min-width: 140px;">
+                                        <label
+                                            style="display: block; margin-bottom: 5px; color: var(--color-text-secondary); font-size: 0.9em;">Admin
+                                            Name</label>
+                                        <input type="text" id="agentBookingAdminNameInput" placeholder="Admin Name"
+                                            style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white;">
+                                    </div>
+                                    <div style="flex: 1; min-width: 160px;">
+                                        <label
+                                            style="display: block; margin-bottom: 5px; color: var(--color-text-secondary); font-size: 0.9em;">Player
+                                            Name</label>
+                                        <input type="text" id="agentBookingNameInput" placeholder="Enter player name"
+                                            style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white;">
+                                    </div>
+                                    <button class="btn btn-primary" onclick="AgentController.agentBookTicket()"
+                                        style="flex: 0 0 auto; min-width: 100px; margin-bottom: 0; height: 43px;">
+                                        Book
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ♻️ REPLAY PREVIOUS GAME BOOKINGS -->
+                        <div style="margin: 16px 0 4px;">
+                            <button
+                                id="openReplayPanelBtn"
+                                onclick="AgentController.openReplayBookingsPanel()"
+                                style="
+                                    width: 100%;
+                                    padding: 11px 16px;
+                                    border-radius: 10px;
+                                    border: 1px solid rgba(108, 52, 131, 0.5);
+                                    background: linear-gradient(135deg, rgba(108,52,131,0.25) 0%, rgba(26,82,118,0.25) 100%);
+                                    color: rgba(255,255,255,0.9);
+                                    font-weight: 700;
+                                    font-size: 0.88em;
+                                    cursor: pointer;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    gap: 8px;
+                                    transition: all 0.2s ease;
+                                "
+                            >
+                                <span style="font-size:1.1em;">♻️</span>
+                                Replay Previous Game Bookings
+                            </button>
+                        </div>
+
+                        <!-- Replay Panel (hidden by default, animates in) -->
+                        <div id="replayBookingsPanel"
+                            style="
+                                display: none;
+                                opacity: 0;
+                                transform: translateY(20px);
+                                transition: opacity 0.28s ease, transform 0.28s ease;
+                                background: rgba(10, 5, 25, 0.92);
+                                border: 1px solid rgba(108, 52, 131, 0.4);
+                                border-radius: 12px;
+                                padding: 16px;
+                                margin: 10px 0;
+                            "
+                        >
+                            <!-- Header -->
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                                <div style="font-weight:700; font-size:0.95em; color:var(--color-accent-teal);">
+                                    ♻️ Select a Previous Game to Replay
+                                </div>
+                                <button onclick="AgentController.closeReplayBookingsPanel()"
+                                    style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+                                           color:rgba(255,255,255,0.7); border-radius:50%; width:28px; height:28px;
+                                           cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                                    &times;
+                                </button>
+                            </div>
+                            <p style="font-size:0.78em; color:rgba(255,255,255,0.45); margin-bottom:12px; line-height:1.5;">
+                                Click a game to preview its bookings, then confirm to re-book all tickets into the
+                                <strong style="color:rgba(255,255,255,0.7);">current active game</strong>.
+                                Player names &amp; admin names are carried over exactly.
+                            </p>
+                            <!-- Game list populated by JS -->
+                            <div id="replayGamesList">
+                                <p style="text-align:center; padding:20px; color:rgba(255,255,255,0.4);">Loading...</p>
+                            </div>
+                        </div>
+                        <!-- Search Bar -->
+                        <div style="margin: 20px 0 10px;">
+                            <input type="text" id="agentSearchTicketInput" placeholder="🔍 Search ticket number..."
+                                style="width: 100%; padding: 10px; border-radius: 20px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: white; text-align: center;"
+                                onkeyup="AgentController.filterAgentTickets(this.value)">
+                        </div>
+
+                        <!-- Ticket Grid -->
+                        <div id="agentTicketSelectionGrid" class="ticket-grid" style="max-height: 450px;">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Manage Booked Tickets Panel -->
+                    <div class="control-card" style="margin-top: var(--spacing-lg);">
+                        <h3>📝 Quick Manage Booked Tickets</h3>
+                        <div id="quickBookedList"
+                            style="max-height: 300px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px;">
+                            <p style="text-align: center; color: var(--color-text-muted);">No booked tickets</p>
+                        </div>
+
+                        <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                            <button class="btn btn-primary btn-small"
+                                onclick="AgentController.downloadBookingDetailsPDF()"
+                                style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                📊 Ticket Statistics (Pdf download)
+                            </button>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Winners Display -->
+                    <div class="control-card" style="margin-top: var(--spacing-lg);">
+                        <h3>🏆 Winners</h3>
+                        <div id="winnersDisplay" style="min-height: 100px;">
+                            <p style="text-align: center; color: var(--color-text-muted); padding: var(--spacing-lg);">
+                                No winners yet
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Theme Settings Section (Collapsible) -->
+                    <div class="control-card full-width"
+                        style="margin-top: var(--spacing-lg); border-color: var(--color-accent-pink);">
+                        <div class="collapsible-header" onclick="toggleThemeSettings()"
+                            style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 4px 0;">
+                            <h3 style="color: var(--color-accent-pink); margin-bottom: 0;">🎨 Theme Settings</h3>
+                            <span id="themeToggleIcon"
+                                style="font-size: 1.4em; color: var(--color-accent-pink); transition: transform 0.3s ease;">▼</span>
+                        </div>
+                        <div id="themeSettingsContent" style="display: none; margin-top: var(--spacing-md);">
+                            <p
+                                style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--spacing-sm);">
+                                Select a theme for the game page (syncs in real-time)
+                            </p>
+                            <div class="theme-grid" id="themeGrid">
+                                <!-- Generated by JavaScript -->
+                            </div>
+                            <p
+                                style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--spacing-sm); text-align: center;">
+                                Current Theme: <span id="currentThemeName"
+                                    style="color: var(--color-accent-teal);">Default</span>
+                            </p>
+                            <div style="margin-top: var(--spacing-sm); text-align: center;">
+                                <button class="btn btn-primary btn-small" id="lockThemeBtn"
+                                    style="min-width: 140px; border: none; font-weight: 600;">
+                                    🔒 Lock In
+                                </button>
+                                <p id="lockedThemeStatus"
+                                    style="font-size: 11px; margin-top: 6px; min-height: 16px; color: var(--color-accent-teal);">
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Agent Management Section -->
+                    <div class="control-card"
+                        style="margin-top: var(--spacing-lg); border-color: var(--color-accent-teal);">
+                        <h3 style="color: var(--color-accent-teal);">👥 Sub-Agent Management</h3>
+
+                        <!-- Create Sub-Agent Form - Mobile Responsive -->
+                        <div class="create-game-grid" style="margin-bottom: var(--spacing-md);">
+                            <div class="form-group">
+                                <label>Display Name</label>
+                                <input type="text" id="subAgentName" placeholder="e.g., John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="subAgentUsername" placeholder="e.g., john_doe">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                            <label>Password</label>
+                            <div style="position: relative;">
+                                <input type="password" id="subAgentPassword" placeholder="Min 6 characters"
+                                    style="padding-right: 50px;">
+                                <span onclick="togglePasswordVisibility('subAgentPassword', this)"
+                                    style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; opacity: 0.7; font-size: 1.2em; padding: 8px;">
+                                    👁️
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons" style="margin-bottom: var(--spacing-md);">
+                            <button class="btn btn-primary btn-small"
+                                style="background: linear-gradient(135deg, var(--color-accent-teal), #00b894);"
+                                onclick="initCreateSubAgent()">
+                                💾 Save
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="openManageSubAgentsModal()">
+                                ⚙️ Manage
+                            </button>
+                        </div>
+
+                        <!-- Link to Sub-Agent Portal -->
+                        <div style="padding-top: var(--spacing-md); border-top: 1px solid var(--glass-border);">
+                            <a href="sub-agent" class="btn btn-secondary btn-small"
+                                style="text-decoration: none; width: 100%; justify-content: center;">
+                                🔗 Open Sub-Agent Portal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Link Renewal Section -->
+                <div class="control-card full-width" style="margin-top: var(--spacing-lg); border-color: #ff9f43;">
+                    <h3 style="color: #ff9f43;">🔄 Link Renewal</h3>
+                    <p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-md);">
+                        Access the link renewal interface.
+                    </p>
+                    <a href="link-renewal.html" class="btn btn-primary"
+                        style="width: 100%; text-decoration: none; justify-content: center; background: linear-gradient(135deg, #ff9f43, #ee5253); border: none;">
+                        Open Link Renewal
+                    </a>
+                </div>
+        </section>
+    </main>
+
+    <!-- Game Control Modal (Refactored) -->
+    <div class="modal hidden" id="gameControlModal">
+        <div class="game-control-content">
+            <button class="close-btn" onclick="closeGameControlModal()">&times;</button>
+
+            <h2 class="modal-title">Calling Dashboard</h2>
+
+            <!-- Called Number Counter -->
+            <div style="margin-bottom: var(--spacing-lg);">
+                <div class="called-counter-label">CALLED NUMBERS</div>
+                <div class="called-counter-value" id="calledCounter">
+                    60 <span class="called-total">/ 90</span>
+                </div>
+            </div>
+
+            <!-- Current Number Display -->
+            <div class="called-counter-label">CURRENT CALLED NUMBER</div>
+            <div class="current-number-container">
+                <div class="current-number-ring"></div>
+                <div class="current-number-value" id="currentNumberDisplay">14</div>
+            </div>
+
+            <!-- Time Interval Selector -->
+            <div class="time-selector-panel">
+                <div style="display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 8px;">
+                    <span style="font-size: 1.2em;">⏱️</span>
+                    <span style="font-weight: 600; font-size: 0.9em; color: rgba(255,255,255,0.9);">Time Interval
+                        (seconds):</span>
+                </div>
+
+                <div id="timeIntervalSelectorModal" class="time-options-grid time-interval-selector-container">
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="5" checked>
+                        5s
+                    </label>
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="7">
+                        7s
+                    </label>
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="10">
+                        10s
+                    </label>
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="12">
+                        12s
+                    </label>
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="15">
+                        15s
+                    </label>
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="18">
+                        18s
+                    </label>
+                    <label class="time-btn">
+                        <input type="radio" name="timeIntervalModal" value="20">
+                        20s
+                    </label>
+                </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="control-actions">
+                <button class="btn-modal btn-start" id="startCallingBtn" onclick="startNumberCalling()">
+                    ▶️ Start Calling
+                </button>
+                <button class="btn-modal btn-pause" onclick="pauseGame()">
+                    ⏹️ End Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Sub-Agents Modal -->
+    <div class="modal hidden" id="manageSubAgentsModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <button class="close-btn" onclick="closeManageSubAgentsModal()">&times;</button>
+            <h2
+                style="font-family: var(--font-body); color: var(--color-accent-teal); margin-bottom: var(--spacing-lg); text-align: center;">
+                Manage Sub-Agents
+            </h2>
+            <div id="subAgentListModal"
+                style="display: grid; gap: var(--spacing-sm); max-height: 400px; overflow-y: auto;">
+                <p style="text-align: center; color: var(--color-text-muted); padding: var(--spacing-md);">
+                    Loading sub-agents...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal hidden" id="confirmationModal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <h3 id="confirmationTitle" style="color: var(--color-accent-teal); margin-bottom: var(--spacing-md);">
+                Confirm Action</h3>
+            <p id="confirmationMessage" style="color: var(--color-text-secondary); margin-bottom: var(--spacing-lg);">
+                Are you sure?</p>
+            <div style="display: flex; gap: var(--spacing-md); justify-content: center;">
+                <button class="btn btn-primary" id="confirmYesBtn" style="min-width: 100px;">Yes</button>
+                <button class="btn btn-secondary" onclick="closeConfirmationModal()"
+                    style="min-width: 100px;">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Laponlo. All rights reserved.</p>
+    </footer>
+
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script src="../scripts/firebase-config.js"></script>
+    <script src="../scripts/ticket-engine.js"></script>
+    <script src="../scripts/main.js"></script>
+    <script src="../scripts/winner-engine.js"></script>
+    <script src="../scripts/game-data.js"></script>
+    <script src="../scripts/lock-manager.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.LaponloLock) {
+                LaponloLock.onLockChange((data) => {
+                    const overlay = document.getElementById('lockOverlay');
+                    const reason = document.getElementById('lockReason');
+                    if (data.locked) {
+                        overlay.style.display = 'flex';
+                        if (reason) reason.textContent = data.reason ? `CODE: ${data.reason}` : '';
+                        document.body.style.overflow = 'hidden';
+                    } else {
+                        overlay.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }
+                });
+            }
+        });
+    </script>
+    <script src="../scripts/game-controller.js"></script>
+    <script src="../scripts/agent-controller.js"></script>
+    <script src="../scripts/auto-caller.js"></script>
+    <script>
+        // Ensure AgentController is available globally
+        window.AgentController = window.AgentController || AgentController;
+
+        // Initialize agent page
+        if (window.AgentController) {
+            AgentController.initAgentPage();
+        } else {
+            console.error('AgentController not loaded!');
+        }
+
+        // Wrapper functions for onclick handlers
+        function createGame() {
+            if (window.AgentController) AgentController.createGame();
+        }
+
+        function confirmCreateGame() {
+            // Show confirmation modal before creating game
+            const modal = document.getElementById('confirmationModal');
+            const title = document.getElementById('confirmationTitle');
+            const message = document.getElementById('confirmationMessage');
+            const yesBtn = document.getElementById('confirmYesBtn');
+
+            title.textContent = '🎮 Create New Game?';
+            message.textContent = 'This will generate new tickets and reset any existing game setup. Are you sure you want to proceed?';
+
+            yesBtn.onclick = function () {
+                closeConfirmationModal();
+                createGame();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function startGame() {
+            if (window.AgentController) AgentController.startGame();
+        }
+
+        function toggleBookingStatus() {
+            if (window.AgentController) AgentController.toggleBookingStatus();
+        }
+
+        function resetGame() {
+            if (window.AgentController) AgentController.resetGame();
+        }
+
+        function closeGameControlModal() {
+            if (window.AgentController) AgentController.closeGameControlModal();
+        }
+
+        function startNumberCalling() {
+            if (window.AgentController) AgentController.startNumberCalling();
+        }
+
+        function pauseGame() {
+            if (window.AgentController) AgentController.pauseGame();
+        }
+
+        function agentBookTicket() {
+            if (window.AgentController) AgentController.agentBookTicket();
+        }
+
+        function initCreateSubAgent() {
+            if (window.AgentController) AgentController.initCreateSubAgent();
+        }
+
+        function createSubAgent() {
+            if (window.AgentController) AgentController.confirmCreateSubAgent();
+        }
+
+        function openManageSubAgentsModal() {
+            if (window.AgentController) AgentController.openManageSubAgentsModal();
+        }
+
+        function closeManageSubAgentsModal() {
+            if (window.AgentController) AgentController.closeManageSubAgentsModal();
+        }
+
+        function closeConfirmationModal() {
+            if (window.AgentController) AgentController.closeConfirmationModal();
+        }
+
+        function toggleBookingStatus() {
+            if (window.AgentController) AgentController.toggleBookingStatus();
+        }
+
+        function handleLogout() {
+            if (window.AgentController) AgentController.handleLogout();
+        }
+
+        function toggleThemeSettings() {
+            const content = document.getElementById('themeSettingsContent');
+            const icon = document.getElementById('themeToggleIcon');
+
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.display = 'none';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // --- NEW CART HANDLERS ---
+        function addTicketToCart() {
+            if (window.AgentController) AgentController.addTicketToCart();
+        }
+        function clearCart() {
+            if (window.AgentController) AgentController.clearCart();
+        }
+
+
+        function downloadBookingDetailsPDF() {
+            if (window.AgentController) {
+                AgentController.downloadBookingDetailsPDF();
+            }
+        }
+
+        // Display Mode Selector - Visual Toggle Logic
+        document.querySelectorAll('.display-mode-option').forEach(label => {
+            label.addEventListener('click', function () {
+                const mode = this.querySelector('input').value;
+                // Update UI state
+                document.querySelectorAll('.display-mode-option').forEach(opt => {
+                    const isChecked = opt.querySelector('input').value === mode;
+                    opt.style.background = isChecked ? 'rgba(0, 255, 198, 0.15)' : 'rgba(255, 255, 255, 0.05)';
+                    opt.style.borderColor = isChecked ? 'var(--color-accent-teal)' : 'var(--glass-border)';
+                });
+            });
+        });
+        // ========== LINK MANAGER FUNCTIONS ==========
+        function getFullUrl(type) {
+            const currentHref = window.location.href;
+            if (type === 'game') {
+                // Return absolute URL for index.html in parent directory
+                return new URL('../index.html', currentHref).href;
+            }
+
+            // For current directory pages
+            const baseUrl = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
+            const paths = {
+                'admin': 'agent.html',
+                'agent': 'sub-agent.html'
+            };
+            return baseUrl + (paths[type] || '');
+        }
+
+        function initLinkManager() {
+            document.getElementById('linkGame').textContent = getFullUrl('game');
+            document.getElementById('linkAdmin').textContent = getFullUrl('admin');
+            document.getElementById('linkAgent').textContent = getFullUrl('agent');
+        }
+
+        function copyLink(type) {
+            const url = getFullUrl(type);
+            const btn = event.target;
+
+            navigator.clipboard.writeText(url).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = '✓ COPIED!';
+                btn.classList.add('copied');
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 1500);
+            }).catch(err => {
+                const textarea = document.createElement('textarea');
+                textarea.value = url;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                btn.textContent = '✓ COPIED!';
+                setTimeout(() => btn.textContent = 'COPY LINK', 1500);
+            });
+        }
+
+        function shareLink(type) {
+            const url = getFullUrl(type);
+            const titles = {
+                'game': 'Play Tambola Game',
+                'admin': 'Admin Control Panel',
+                'agent': 'Agent Portal'
+            };
+
+            if (navigator.share) {
+                navigator.share({
+                    title: titles[type],
+                    text: 'Join the Tambola game!',
+                    url: url
+                }).catch(err => console.log('Share cancelled'));
+            } else {
+                copyLink(type);
+                alert('Link copied! Share feature not available on this device.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initLinkManager);
+    </script>
+
+
+    <!-- Game History Modal -->
+    <div id="gameHistoryModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 800px;">
+            <button class="close-btn" onclick="AgentController.closeGameHistoryModal()">&times;</button>
+            <h2 style="color: var(--color-accent-yellow); margin-bottom: var(--spacing-md);">📜 Past 10 Games</h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; color: var(--color-text-primary);">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--glass-border); text-align: left;">
+                            <th style="padding: 12px;">Game ID</th>
+                            <th style="padding: 12px;">Created Time</th>
+                            <th style="padding: 12px;">End Time</th>
+                            <th style="padding: 12px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gameHistoryTableBody">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket View Modal -->
+    <div id="ticketViewModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px; padding: 25px;">
+            <button class="close-btn" onclick="AgentController.closeTicketViewModal()">&times;</button>
+            <div id="ticketViewContent">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <button class="close-btn" onclick="closeConfirmationModal()">&times;</button>
+            <div style="margin-bottom: var(--spacing-md); font-size: 48px;">⚠️</div>
+            <h2 id="confirmationTitle"
+                style="color: var(--color-accent-yellow); margin-bottom: var(--spacing-sm); font-family: var(--font-body);">
+                Create New Game?</h2>
+            <p id="confirmationMessage" style="color: var(--color-text-primary); margin-bottom: var(--spacing-lg);">
+                This will generate new tickets and reset any existing game setup. Are you sure you want to proceed?
+            </p>
+            <div style="display: flex; gap: var(--spacing-md); justify-content: center;">
+                <button class="btn btn-secondary" onclick="closeConfirmationModal()" style="flex: 1;">No,
+                    Cancel</button>
+                <button class="btn btn-primary" id="confirmYesBtn"
+                    style="flex: 1; background: var(--color-accent-teal); color: var(--color-bg-primary);">Yes,
+                    Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Realtime Winner Modal -->
+    <div id="realtimeWinnerModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px; padding: 25px;">
+            <button class="close-btn" onclick="document.getElementById('realtimeWinnerModal').classList.add('hidden')">&times;</button>
+            <div class="modal-winners-section">
+                <div class="modal-winners-header">
+                    <span class="modal-winners-label">🏆 Live Winners</span>
+                    <span class="modal-winners-count-badge" id="modalWinnersCount">0</span>
+                </div>
+                <div class="modal-winners-list" id="modalWinnersList">
+                    <div class="modal-winners-empty">No winners yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Fixed Book Ticket Button (Placed at root for WebKit/Mobile fixed-position rendering bug compliance) -->
+    <button class="floating-btn" onclick="document.getElementById('bookTicketSection').scrollIntoView({ behavior: 'smooth' })">
+        🎟️ Book Ticket
+    </button>
+</body>
+
+</html>

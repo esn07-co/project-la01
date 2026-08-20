@@ -1,0 +1,63 @@
+{
+    "simulation_parameters": {
+        "total_rounds": 1000000,
+        "duration_seconds": 1.523
+    },
+    "rtp": {
+        "theoretical": 0.626259,
+        "empirical": 0.624415,
+        "difference": -0.001845
+    },
+    "hit_frequency": {
+        "theoretical": 0.263224,
+        "empirical": 0.262635
+    },
+    "volatility": {
+        "variance": 2.221846,
+        "standard_deviation": 1.490586
+    },
+    "distributions": {
+        "0": {
+            "theoretical_count": 334897,
+            "empirical_count": 335411,
+            "theoretical_percent": 33.4898,
+            "empirical_percent": 33.5411
+        },
+        "1": {
+            "theoretical_count": 401877,
+            "empirical_count": 401954,
+            "theoretical_percent": 40.1878,
+            "empirical_percent": 40.1954
+        },
+        "2": {
+            "theoretical_count": 200938,
+            "empirical_count": 200510,
+            "theoretical_percent": 20.0939,
+            "empirical_percent": 20.051
+        },
+        "3": {
+            "theoretical_count": 53583,
+            "empirical_count": 53418,
+            "theoretical_percent": 5.3584,
+            "empirical_percent": 5.3418
+        },
+        "4": {
+            "theoretical_count": 8037,
+            "empirical_count": 8063,
+            "theoretical_percent": 0.8038,
+            "empirical_percent": 0.8063
+        },
+        "5": {
+            "theoretical_count": 643,
+            "empirical_count": 625,
+            "theoretical_percent": 0.0643,
+            "empirical_percent": 0.0625
+        },
+        "6": {
+            "theoretical_count": 21,
+            "empirical_count": 19,
+            "theoretical_percent": 0.0021,
+            "empirical_percent": 0.0019
+        }
+    }
+}
